@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, ListOrdered, Play, Search, Sparkles, X } from 'lucide-react'
+import { ArrowUpRight, ListOrdered, Play, Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import {
   bingeTracks,
@@ -80,7 +80,7 @@ export function ContentHub({ tab, onTab, track, onClearTrack, onOpen }: Props) {
 
         {trackInfo ? (
           <p className="inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-gold/40 bg-gold/10 px-4 text-xs font-semibold uppercase tracking-[0.16em] text-gold lg:self-auto">
-            <Sparkles className="size-3.5" /> Curated Track Active
+            Filtered by track
           </p>
         ) : (
           /* Segmented switch — labels never wrap; parenthetical sublabels only at xl+. */

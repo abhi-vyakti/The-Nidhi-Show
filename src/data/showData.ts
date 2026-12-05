@@ -235,27 +235,32 @@ export const story = {
 }
 
 // ── Binge tracks ─────────────────────────────────────────────────────────────
-export const bingeTracks: { id: TrackId; title: string; hindi: string; description: string }[] = [
+// `cover`: the episode whose thumbnail fronts the track card. Chosen for tone, not just views.
+export const bingeTracks: { id: TrackId; title: string; hindi: string; description: string; cover: string }[] = [
   {
     id: 'faith-spirit',
+    cover: 'xoDz4jQ_24U',
     title: 'Faith & Spirituality',
     hindi: 'आस्था और अध्यात्म',
     description: 'Shankaracharyas, saints and astrologers on Sanatan, belief and the questions people ask in private. The show’s most-watched conversations live here.',
   },
   {
     id: 'untold-stories',
+    cover: '8EzlrHjDiw8',
     title: 'Untold Stories',
     hindi: 'अनकही कहानियां',
     description: 'Bollywood legends, the Voice of Bigg Boss and everyday fighters on the struggles, emotions and comebacks behind the fame.',
   },
   {
     id: 'truth-power',
+    cover: 'DaYf3EW77l8',
     title: 'Truth & Power',
     hindi: 'सच और सत्ता',
     description: 'Investigators, lawyers, economists and generals on the cases, policies and conflicts behind the headlines.',
   },
   {
     id: 'mind-money',
+    cover: '1ipJLMDhNj8',
     title: 'Mind, Money & Health',
     hindi: 'मन, धन और सेहत',
     description: 'Padma Shri doctors, cyber-safety experts and motivators on living smarter, plus the briefings that decode your money.',

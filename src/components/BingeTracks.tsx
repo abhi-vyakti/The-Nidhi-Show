@@ -1,14 +1,8 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, Clapperboard, HeartPulse, Scale, Sparkles } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { bingeTracks, episodes, type TrackId } from '../data/showData'
 import { Reveal, SectionEyebrow } from './Reveal'
-
-const icons: Record<TrackId, typeof Sparkles> = {
-  'faith-spirit': Sparkles,
-  'untold-stories': Clapperboard,
-  'truth-power': Scale,
-  'mind-money': HeartPulse,
-}
+import { YouTubeThumb } from './YouTubeThumb'
 
 export function BingeTracks({ activeTrack, onSelect }: { activeTrack: TrackId | null; onSelect: (t: TrackId) => void }) {
   return (
@@ -27,7 +21,6 @@ export function BingeTracks({ activeTrack, onSelect }: { activeTrack: TrackId | 
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {bingeTracks.map((t, i) => {
-          const Icon = icons[t.id]
           const items = episodes.filter((e) => e.track === t.id)
           const pods = items.filter((e) => e.type === 'podcast').length
           const exp = items.length - pods
@@ -39,12 +32,16 @@ export function BingeTracks({ activeTrack, onSelect }: { activeTrack: TrackId | 
                 onClick={() => onSelect(t.id)}
                 whileHover={{ y: -4 }}
                 aria-pressed={active}
-                className={`group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border p-6 text-left transition-colors ${
+                className={`group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border text-left transition-colors ${
                   active ? 'border-crimson/70 bg-crimson/10' : 'border-white/10 bg-charcoal hover:border-gold/40'
                 }`}
               >
-                <Icon className="size-6 text-gold" aria-hidden />
-                <span className="mt-6 font-serif text-2xl font-bold text-ink">{t.title}</span>
+                {/* A real episode from the track instead of a stock icon */}
+                <span aria-hidden className="relative block aspect-video overflow-hidden border-b border-white/10 bg-obsidian">
+                  <YouTubeThumb id={t.cover} className="transition duration-500 group-hover:scale-[1.03]" />
+                </span>
+                <span className="flex flex-1 flex-col p-6 pt-5">
+                <span className="font-serif text-2xl font-bold text-ink">{t.title}</span>
                 <span lang="hi" className="mt-1 font-deva text-base italic text-gold/75">
                   {t.hindi}
                 </span>
@@ -57,6 +54,7 @@ export function BingeTracks({ activeTrack, onSelect }: { activeTrack: TrackId | 
                   <span className="inline-flex items-center gap-1 font-semibold text-ink transition group-hover:text-gold">
                     {active ? 'Playing' : 'Start'} <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" />
                   </span>
+                </span>
                 </span>
               </motion.button>
             </Reveal>

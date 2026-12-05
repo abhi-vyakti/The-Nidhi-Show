@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Bell, Check, Clock, ExternalLink, Link2, ListOrdered, Play, Sparkles, X } from 'lucide-react'
+import { Bell, Check, Clock, ExternalLink, Link2, ListOrdered, Play, X } from 'lucide-react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { brand, embedUrl, getPlatform, watchUrl, type Episode, youtubeSubscribeUrl } from '../data/showData'
@@ -266,8 +266,8 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
 
           {/* Show notes */}
           <aside className="min-w-0 border-t border-white/10 p-5 sm:p-7 lg:border-t-0">
-            <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold">
-              <Sparkles className="size-3.5" /> Key Takeaways
+            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">
+              Key Takeaways
             </h3>
             <ul className="mt-4 space-y-3">
               {e.keyTakeaways.map((t, i) => (

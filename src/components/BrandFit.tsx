@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarRange, Check, Lightbulb, Play, Quote, Sparkles, Target } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarRange, Check, Lightbulb, Play, Quote, Target } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import {
   audienceAsOf,
@@ -247,12 +247,7 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
         <Reveal className="mt-5">
           <div className="grid gap-5 rounded-3xl border border-crimson/30 bg-gradient-to-br from-crimson/15 via-charcoal to-charcoal p-5 sm:p-8 lg:grid-cols-[1.3fr_1fr] lg:gap-8">
             <div className="min-w-0">
-              <div className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-xl bg-gold/15 text-gold">
-                  <Sparkles className="size-5" />
-                </span>
-                <h3 className="font-serif text-2xl font-bold text-ink">Plan your campaign in 30 seconds</h3>
-              </div>
+              <h3 className="font-serif text-2xl font-bold text-ink">Plan your campaign in 30 seconds</h3>
 
               <fieldset className="mt-6">
                 <legend className="text-xs font-semibold text-ink/80">Main goal</legend>
