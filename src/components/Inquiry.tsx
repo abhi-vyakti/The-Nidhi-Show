@@ -1,6 +1,6 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { animate, AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion'
 import { Check, Copy, Lock, Mail, PenLine, Send } from 'lucide-react'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { packageOptions } from '../data/brandDeals'
 import { brand, FORMSPREE_ENDPOINT, inquiry, sponsorPackages, TURNSTILE_SITE_KEY } from '../data/showData'
 import { formatBrief, mailtoLink, postForm } from '../lib/handoff'
@@ -17,7 +17,7 @@ export type InquiryPrefill = { nonce: number; values: Record<string, string> }
 type Field = {
   name: string
   label: string
-  type: 'text' | 'email' | 'select' | 'textarea' | 'date' | 'url'
+  type: 'text' | 'email' | 'select' | 'textarea' | 'date' | 'url' | 'plan'
   required?: boolean
   options?: string[]
   placeholder?: string
@@ -50,8 +50,9 @@ const forms: Record<InquiryTab, FormConfig> = {
       { name: 'name', label: 'Your name', type: 'text', required: true, half: true, placeholder: 'e.g. Aarav Mehta' },
       { name: 'company', label: 'Brand / Company', type: 'text', required: true, half: true, placeholder: 'e.g. Apollo Diagnostics / Agency' },
       { name: 'email', label: 'Work email', type: 'email', required: true, placeholder: 'name@company.com' },
-      { name: 'budget', label: 'Campaign budget', type: 'select', required: true, options: inquiry.budgets },
-      { name: 'package', label: 'Package of interest', type: 'select', options: packageOptions },
+      // One choice instead of a budget picker and a package picker that repeated the same tiers.
+      // It writes both `package` and `budget`, so the team still gets both.
+      { name: 'budget', label: 'Which plan fits?', type: 'plan', required: true },
       { name: 'message', label: 'Campaign goals', type: 'textarea', required: true, placeholder: 'Launch timing, target audience, KPIs…' },
     ],
   },
@@ -97,6 +98,33 @@ const inputCls =
 const splitOption = (o: string): [string, string] => {
   const m = o.match(/^(.*?)\s*\((.*)\)$/)
   return m ? [m[1], m[2]] : [o, '']
+}
+
+type Plan = { title: string; price: string; note: string; budget: string; pkg: string }
+const PILOT_BUDGET = inquiry.budgets[0]
+/** The three category packages: the main choice. */
+const mainPlans: Plan[] = sponsorPackages.map((p, i) => ({
+  title: p.title.replace(/ Partner$/, ''),
+  price: p.budget,
+  note: `${p.term} · ${p.exclusivity.replace(' category exclusivity', ' exclusivity')}`,
+  budget: inquiry.budgets[i + 1],
+  pkg: packageOptions[i],
+}))
+/** Smaller ways in: a paid trial, or no idea yet. */
+const pilotPlan: Plan = { title: '1-month pilot', price: splitOption(PILOT_BUDGET)[0], note: '', budget: PILOT_BUDGET, pkg: 'Pilot (1 month)' }
+const unsurePlan: Plan = {
+  title: 'Not sure yet',
+  price: '',
+  note: 'We’ll suggest a plan',
+  budget: inquiry.budgets[inquiry.budgets.length - 1],
+  pkg: packageOptions[packageOptions.length - 1],
+}
+/** Which card a set of values points at; prefills from the planner can pair a pilot with a category. */
+const isPlanOn = (pl: Plan, v: Record<string, string>) => {
+  if (pl === pilotPlan) return v.budget === PILOT_BUDGET
+  if (v.budget === PILOT_BUDGET) return false
+  if (pl === unsurePlan) return v.budget === pl.budget || (!!v.package && v.package === pl.pkg)
+  return v.package === pl.pkg
 }
 
 type Status = 'idle' | 'verifying' | 'sending' | 'sent' | 'brief'
@@ -147,12 +175,6 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
     })
   }
 
-  /** Choice cards. Picking a package also picks its budget, if none is chosen yet. */
-  const pick = (name: string, option: string) => {
-    const i = packageOptions.indexOf(option)
-    const extra: Record<string, string> = name === 'package' && !v.budget && i >= 0 && i < sponsorPackages.length ? { budget: inquiry.budgets[i + 1] } : {}
-    set(name, option, extra)
-  }
 
   const validate = () => {
     const errs: Record<string, string> = {}
@@ -168,7 +190,9 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
 
   const brief = formatBrief(
     form.briefTitle,
-    form.fields.map((f) => [f.label.replace(' (optional)', ''), v[f.name] ?? '']),
+    form.fields.flatMap((f): [string, string][] =>
+      f.type === 'plan' ? [['Package', v.package ?? ''], ['Budget', v.budget ?? '']] : [[f.label.replace(' (optional)', ''), v[f.name] ?? '']],
+    ),
   )
   const mailHref = mailtoLink(form.subject(v), brief)
 
@@ -249,36 +273,14 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
 
         <Reveal delay={0.05} className="min-w-0">
           <div className="rounded-3xl border border-white/10 bg-charcoal p-4 sm:p-8">
-            <div role="tablist" aria-label="Inquiry type" className="grid grid-cols-3 gap-1 rounded-2xl bg-obsidian/70 p-1">
-              {tabs.map((id) => {
-                const active = tab === id
-                return (
-                  <button
-                    key={id}
-                    role="tab"
-                    type="button"
-                    aria-selected={active}
-                    onClick={() => {
-                      onTab(id)
-                      setErrors({})
-                      setCopied(false)
-                    }}
-                    className={`relative z-10 inline-flex min-h-11 items-center justify-center rounded-xl px-2 py-1.5 text-center text-[11px] font-semibold leading-tight transition-colors sm:text-sm ${
-                      active ? 'text-white' : 'text-muted hover:text-ink'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="inquiry-tab-pill"
-                        className="absolute inset-0 -z-10 rounded-xl bg-crimson"
-                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      />
-                    )}
-                    {forms[id].label}
-                  </button>
-                )
-              })}
-            </div>
+            <LiquidTabs
+              active={tab}
+              onSelect={(id) => {
+                onTab(id)
+                setErrors({})
+                setCopied(false)
+              }}
+            />
 
             <AnimatePresence mode="wait" initial={false}>
               {current === 'sent' ? (
@@ -349,10 +351,10 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
               ) : (
                 <motion.form
                   key={tab}
-                  initial={{ opacity: 1, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
+                  initial={{ opacity: 0, y: 10, filter: 'blur(6px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  exit={{ opacity: 0, y: -6, filter: 'blur(6px)', transition: { duration: 0.14 } }}
+                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                   onSubmit={submit}
                   onFocus={shield.arm}
                   noValidate
@@ -373,7 +375,7 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
                       }
                       return (
                         <div key={f.name} className={`min-w-0 ${f.half ? '' : 'sm:col-span-2'}`}>
-                          {f.type === 'select' ? (
+                          {f.type === 'select' || f.type === 'plan' ? (
                             <p id={`${id}-label`} className="mb-2 block text-xs font-semibold text-ink/80">
                               {f.label}
                               {f.required && <span className="text-crimson-hover"> *</span>}
@@ -384,7 +386,62 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
                               {f.required && <span className="text-crimson-hover"> *</span>}
                             </label>
                           )}
-                          {f.type === 'select' ? (
+                          {f.type === 'plan' ? (
+                            <div id={id} role="radiogroup" aria-labelledby={`${id}-label`} aria-describedby={err ? `${id}-err` : undefined} tabIndex={-1} className="focus:outline-none">
+                              <div className="grid gap-2 sm:grid-cols-3">
+                                {mainPlans.map((pl) => {
+                                  const on = isPlanOn(pl, v)
+                                  return (
+                                    <button
+                                      key={pl.pkg}
+                                      type="button"
+                                      role="radio"
+                                      aria-checked={on}
+                                      onClick={() => set('budget', pl.budget, { package: pl.pkg })}
+                                      className={`relative flex flex-col items-start rounded-xl border p-3.5 pr-9 text-left transition ${
+                                        on
+                                          ? 'border-gold bg-gold/10 shadow-[0_0_0_3px_rgb(212_175_55_/_0.12)]'
+                                          : err
+                                            ? 'border-crimson-hover/60 bg-obsidian/70 hover:border-white/30'
+                                            : 'border-white/10 bg-obsidian/70 hover:border-white/30'
+                                      }`}
+                                    >
+                                      <span className="text-sm font-semibold leading-snug text-ink">{pl.title}</span>
+                                      <span className="mt-2 font-serif text-xl font-bold leading-none text-gold">{pl.price}</span>
+                                      <span className="mt-1.5 text-[11px] leading-snug text-muted">{pl.note}</span>
+                                      <span
+                                        aria-hidden
+                                        className={`absolute right-3 top-3 grid size-4 place-items-center rounded-full border transition ${on ? 'border-gold bg-gold' : 'border-white/25'}`}
+                                      >
+                                        {on && <Check className="size-3 text-obsidian" strokeWidth={3} />}
+                                      </span>
+                                    </button>
+                                  )
+                                })}
+                              </div>
+                              <div className="mt-2 flex flex-wrap gap-2">
+                                {[pilotPlan, unsurePlan].map((pl) => {
+                                  const on = isPlanOn(pl, v)
+                                  return (
+                                    <button
+                                      key={pl.pkg}
+                                      type="button"
+                                      role="radio"
+                                      aria-checked={on}
+                                      onClick={() => set('budget', pl.budget, { package: pl.pkg })}
+                                      className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm transition ${
+                                        on ? 'border-gold bg-gold/10 text-ink' : err ? 'border-crimson-hover/60 text-ink/85 hover:border-white/30' : 'border-white/10 text-ink/85 hover:border-white/30'
+                                      }`}
+                                    >
+                                      {on && <Check className="size-3.5 text-gold" />}
+                                      <span className="font-semibold">{pl.title}</span>
+                                      <span className={on ? 'text-gold' : 'text-muted'}>{pl.price || pl.note}</span>
+                                    </button>
+                                  )
+                                })}
+                              </div>
+                            </div>
+                          ) : f.type === 'select' ? (
                             // Tap-to-pick cards instead of a dropdown: every option is visible at once.
                             <div
                               id={id}
@@ -405,7 +462,7 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
                                     type="button"
                                     role="radio"
                                     aria-checked={on}
-                                    onClick={() => pick(f.name, o)}
+                                    onClick={() => set(f.name, o)}
                                     className={`flex min-h-12 flex-col items-start justify-center rounded-xl border px-3.5 py-2 text-left transition ${
                                       on
                                         ? 'border-gold bg-gold/10 text-ink shadow-[0_0_0_3px_rgb(212_175_55_/_0.12)]'
@@ -478,5 +535,81 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
         </Reveal>
       </div>
     </section>
+  )
+}
+
+/**
+ * Tabs with a liquid pill: its leading edge springs ahead and the trailing edge follows on a
+ * softer spring, so the pill stretches toward the new tab and settles back like a drop.
+ */
+function LiquidTabs({ active, onSelect }: { active: InquiryTab; onSelect: (t: InquiryTab) => void }) {
+  const listRef = useRef<HTMLDivElement>(null)
+  const btns = useRef<(HTMLButtonElement | null)[]>([])
+  const left = useMotionValue(0)
+  const right = useMotionValue(0)
+  const width = useTransform([left, right], ([l, r]: number[]) => Math.max(0, r - l))
+  const reduce = useReducedMotion()
+  const index = tabs.indexOf(active)
+  const shown = useRef<number | null>(null)
+
+  const place = useCallback(
+    (i: number, smooth: boolean) => {
+      const b = btns.current[i]
+      if (!b) return
+      const l = b.offsetLeft
+      const r = l + b.offsetWidth
+      const from = shown.current
+      shown.current = i
+      if (!smooth || reduce || from === null || from === i) {
+        left.set(l)
+        right.set(r)
+        return
+      }
+      const lead = { type: 'spring', stiffness: 560, damping: 36, mass: 0.7 } as const
+      const trail = { type: 'spring', stiffness: 170, damping: 20, mass: 0.9 } as const
+      const forward = i > from
+      animate(left, l, forward ? trail : lead)
+      animate(right, r, forward ? lead : trail)
+    },
+    [left, right, reduce],
+  )
+
+  useLayoutEffect(() => place(index, true), [index, place])
+  useEffect(() => {
+    const el = listRef.current
+    if (!el) return
+    const ro = new ResizeObserver(() => shown.current !== null && place(shown.current, false))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [place])
+
+  return (
+    <div ref={listRef} role="tablist" aria-label="Inquiry type" className="relative grid grid-cols-3 gap-1 rounded-2xl bg-obsidian/70 p-1">
+      <motion.span
+        aria-hidden
+        style={{ left, width }}
+        className="absolute inset-y-1 rounded-xl bg-gradient-to-b from-crimson-hover to-crimson shadow-[0_8px_24px_-8px_rgb(200_16_46_/_0.7),inset_0_1px_0_rgb(255_255_255_/_0.18)]"
+      />
+      {tabs.map((id, i) => {
+        const on = id === active
+        return (
+          <button
+            key={id}
+            ref={(el) => {
+              btns.current[i] = el
+            }}
+            role="tab"
+            type="button"
+            aria-selected={on}
+            onClick={() => onSelect(id)}
+            className={`relative z-10 inline-flex min-h-11 items-center justify-center rounded-xl px-2 py-1.5 text-center text-[11px] font-semibold leading-tight transition-colors duration-300 sm:text-sm ${
+              on ? 'text-white' : 'text-muted hover:text-ink'
+            }`}
+          >
+            {forms[id].label}
+          </button>
+        )
+      })}
+    </div>
   )
 }
