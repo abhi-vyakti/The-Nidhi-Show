@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # The one-page sponsor media kit as a real PDF (headless Chrome, preinstalled on the runner).
+      - run: npm run kit:pdf
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -9,17 +9,8 @@ import { Reveal, SectionEyebrow } from './Reveal'
 
 const pkgIcons = { health: HeartPulse, career: Briefcase, defense: Shield }
 
-/** Opens the browser print dialog with only the one-page kit visible ("Save as PDF"). */
-export function printMediaKit() {
-  const prevTitle = document.title
-  document.title = 'The-Nidhi-Show-Sponsor-Media-Kit-2026'
-  const restore = () => {
-    document.title = prevTitle
-    window.removeEventListener('afterprint', restore)
-  }
-  window.addEventListener('afterprint', restore)
-  window.print()
-}
+/** Built by scripts/media-kit-pdf.mjs on every deploy, from the same data as the page. */
+export const MEDIA_KIT_PDF = './The-Nidhi-Show-Sponsor-Media-Kit-2026.pdf'
 
 export function MediaKit({ onOpenKit }: { onOpenKit: () => void }) {
   return (
@@ -103,7 +94,7 @@ export function MediaKit({ onOpenKit }: { onOpenKit: () => void }) {
                 <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h3 className="font-serif text-2xl font-bold text-ink">The 2026 Sponsor Media Kit</h3>
-                    <p className="mt-1 max-w-md text-sm text-muted">Reach, brand-safety standards, deliverables and tiers on one page. Preview it here or save it as a PDF.</p>
+                    <p className="mt-1 max-w-md text-sm text-muted">Reach, brand-safety standards, deliverables and tiers on one page. Preview it here or download the PDF.</p>
                   </div>
                   <div className="flex shrink-0 flex-col gap-2 sm:items-end">
                     <button
@@ -113,13 +104,13 @@ export function MediaKit({ onOpenKit }: { onOpenKit: () => void }) {
                     >
                       <FileText className="size-4" /> Preview Sponsor Media Kit
                     </button>
-                    <button
-                      type="button"
-                      onClick={printMediaKit}
+                    <a
+                      href={MEDIA_KIT_PDF}
+                      download
                       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-ink/80 transition hover:text-gold"
                     >
                       <Download className="size-4" /> Download 1-Page PDF
-                    </button>
+                    </a>
                   </div>
                 </div>
               </div>
@@ -240,13 +231,13 @@ function KitBody({ onClose, onRequestDeck }: { onClose: () => void; onRequestDec
           </div>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-            <button
-              type="button"
-              onClick={printMediaKit}
+            <a
+              href={MEDIA_KIT_PDF}
+              download
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 px-6 text-sm font-semibold text-ink transition hover:border-gold hover:text-gold"
             >
               <Download className="size-4" /> Download 1-Page Media Kit (PDF)
-            </button>
+            </a>
             <button
               type="button"
               onClick={onRequestDeck}
@@ -262,7 +253,8 @@ function KitBody({ onClose, onRequestDeck }: { onClose: () => void; onRequestDec
 }
 
 /**
- * Print-only, single-page A4 media kit. Hidden on screen; when printing, everything
+ * Single-page A4 media kit, the source of the downloadable PDF (scripts/media-kit-pdf.mjs
+ * prints it with headless Chrome on every deploy). Hidden on screen; in print, everything
  * else is hidden (see `print:hidden` and the @media print rules in index.css).
  */
 export function PrintableMediaKit({ preparedFor }: { preparedFor?: string }) {

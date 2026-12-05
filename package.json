@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "kit:pdf": "node scripts/media-kit-pdf.mjs"
   },
   "dependencies": {
     "framer-motion": "^15.0.1",

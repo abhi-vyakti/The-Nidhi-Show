@@ -103,7 +103,7 @@ function Site() {
 
   return (
     <MotionConfig reducedMotion="user">
-      {/* Screen UI — hidden when printing, so "Download 1-Page PDF" prints only the kit. */}
+      {/* Screen UI — hidden in print, so the media-kit PDF (and Ctrl+P) shows only the kit. */}
       <div className="print:hidden">
       {proposal ? <ProposalBanner proposal={proposal} onView={() => scrollToId('brand-fit')} /> : <PreviewBar />}
       <Navbar onNav={handleNav} onPartner={() => goToInquiry('sponsor')} hubTab={hubTab} trackActive={track !== null} />

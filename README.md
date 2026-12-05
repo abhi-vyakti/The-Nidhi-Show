@@ -34,5 +34,10 @@ npm run preview  # serve dist/
 `/the-nidhi-show/`. Pushing to `main` runs `.github/workflows/deploy.yml`, which builds
 and publishes `dist/` to GitHub Pages (Settings → Pages → Source: **GitHub Actions**).
 
+The workflow also runs `npm run kit:pdf`, which prints the one-page sponsor media kit
+(`PrintableMediaKit`) with headless Chrome to `dist/The-Nidhi-Show-Sponsor-Media-Kit-2026.pdf`,
+the file behind the "Download 1-Page PDF" buttons. It fails the deploy if the kit spills onto
+a second page. To make it locally: `npm run build && npm run kit:pdf`.
+
 ---
 Concept design & build by Abhijeet Barik.
