@@ -1,12 +1,13 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, ArrowUp, Mail, MapPin, MessageCircle } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { activePlatforms, brand, navLinks, NEWSLETTER_ENDPOINT, newsletter, platformStats, type ContentType } from '../data/showData'
+import { activePlatforms, brand, navLinks, NEWSLETTER_ENDPOINT, newsletter, platformStats, TURNSTILE_SITE_KEY, type ContentType } from '../data/showData'
 import { mailtoLink, postForm } from '../lib/handoff'
 import { scrollToTop } from './BackToTop'
 import { PlatformIcon, YouTubeIcon } from './PlatformIcons'
 import { Wordmark } from './Navbar'
 import { Reveal } from './Reveal'
+import { Honeypot, isBot, useTurnstile } from './SpamShield'
 import { SuccessCheck } from './SuccessCheck'
 
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -16,7 +17,8 @@ function BriefingClub() {
   const [wa, setWa] = useState(false)
   const [phone, setPhone] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'handoff'>('idle')
+  const [status, setStatus] = useState<'idle' | 'verifying' | 'sending' | 'sent' | 'handoff'>('idle')
+  const shield = useTurnstile(NEWSLETTER_ENDPOINT ? TURNSTILE_SITE_KEY : '')
 
   const youtube = activePlatforms.find((p) => p.key === 'youtube')
   const joinMailto = mailtoLink(
@@ -29,9 +31,21 @@ function BriefingClub() {
     if (!emailRe.test(email.trim())) return setError('Please enter a valid email address.')
     if (wa && phone.trim() && !/^\+?[\d\s-]{10,16}$/.test(phone.trim())) return setError('Please enter a valid WhatsApp number (10+ digits).')
     setError(null)
+    if (isBot(e.currentTarget as HTMLFormElement)) return setStatus('sent')
     if (NEWSLETTER_ENDPOINT) {
+      let token: string | null = null
+      if (shield.enabled) {
+        setStatus('verifying')
+        token = await shield.getToken()
+        if (!token) return setStatus('handoff')
+      }
       setStatus('sending')
-      const ok = await postForm(NEWSLETTER_ENDPOINT, { email: email.trim(), whatsapp: wa ? phone.trim() : '' })
+      const ok = await postForm(
+        NEWSLETTER_ENDPOINT,
+        { _subject: 'Briefing Club sign-up', type: 'Briefing Club', email: email.trim(), whatsapp: wa ? phone.trim() : '', _gotcha: '' },
+        token,
+      )
+      shield.reset()
       setStatus(ok ? 'sent' : 'handoff')
     } else {
       setStatus('handoff')
@@ -92,7 +106,8 @@ function BriefingClub() {
                   </div>
                 </motion.div>
               ) : (
-                <motion.form key="form" onSubmit={submit} noValidate exit={{ opacity: 0 }} className="flex min-w-0 flex-col gap-3">
+                <motion.form key="form" onSubmit={submit} onFocus={shield.arm} noValidate exit={{ opacity: 0 }} className="relative flex min-w-0 flex-col gap-3">
+                  <Honeypot />
                   <div className="flex min-w-0 flex-col gap-3 sm:flex-row">
                     <label className="min-w-0 flex-1">
                       <span className="sr-only">Email address</span>
@@ -110,10 +125,10 @@ function BriefingClub() {
                     </label>
                     <button
                       type="submit"
-                      disabled={status === 'sending'}
+                      disabled={status === 'sending' || status === 'verifying'}
                       className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-crimson px-6 text-base font-semibold text-white transition hover:bg-crimson-hover disabled:opacity-70 sm:text-sm"
                     >
-                      {status === 'sending' ? 'Joining…' : 'Join the Club'} <ArrowRight className="size-4" />
+                      {status === 'verifying' ? 'Verifying…' : status === 'sending' ? 'Joining…' : 'Join the Club'} <ArrowRight className="size-4" />
                     </button>
                   </div>
 
@@ -166,6 +181,7 @@ function BriefingClub() {
                     )}
                   </AnimatePresence>
 
+                  {shield.widget}
                   {error && (
                     <p className="px-2 text-xs text-crimson-hover" role="alert">
                       {error}

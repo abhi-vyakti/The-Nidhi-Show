@@ -12,16 +12,17 @@ export function formatBrief(title: string, rows: [label: string, value: string][
 }
 
 /**
- * POSTs JSON to a Formspree-compatible endpoint. Resolves true on 2xx.
- * Never throws — callers fall back to the email/copy handoff on false.
+ * POSTs a submission to a Formspree endpoint as multipart form data (the format Formspree
+ * documents for AJAX + Turnstile). `captchaToken` is sent as `cf-turnstile-response`, which
+ * Formspree verifies with your Turnstile secret key. Resolves true on 2xx; never throws, so
+ * callers can fall back to the email/copy hand-off on false.
  */
-export async function postForm(endpoint: string, data: Record<string, string>): Promise<boolean> {
+export async function postForm(endpoint: string, data: Record<string, string>, captchaToken?: string | null): Promise<boolean> {
+  const body = new FormData()
+  for (const [k, v] of Object.entries(data)) body.append(k, v)
+  if (captchaToken) body.append('cf-turnstile-response', captchaToken)
   try {
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(data),
-    })
+    const res = await fetch(endpoint, { method: 'POST', body, headers: { Accept: 'application/json' } })
     return res.ok
   } catch {
     return false

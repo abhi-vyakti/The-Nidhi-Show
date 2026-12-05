@@ -1,10 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, Clock, Copy, Mail, MapPin, PenLine, Send } from 'lucide-react'
+import { Check, Clock, Copy, Mail, MapPin, PenLine, Send, ShieldCheck } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { brand, FORMSPREE_ENDPOINT, inquiry, sponsorPackages } from '../data/showData'
+import { brand, FORMSPREE_ENDPOINT, inquiry, sponsorPackages, TURNSTILE_SITE_KEY } from '../data/showData'
 import { formatBrief, mailtoLink, postForm } from '../lib/handoff'
 import { copyText } from '../lib/scroll'
 import { Reveal, SectionEyebrow } from './Reveal'
+import { Honeypot, isBot, useTurnstile } from './SpamShield'
 import { SuccessCheck } from './SuccessCheck'
 
 export type InquiryTab = 'sponsor' | 'guest' | 'press'
@@ -88,7 +89,7 @@ const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const inputCls =
   'min-h-12 w-full min-w-0 rounded-xl border bg-obsidian/70 px-4 py-3 text-base text-ink placeholder:text-white/30 transition focus:outline-none sm:text-sm'
 
-type Status = 'idle' | 'sending' | 'sent' | 'brief'
+type Status = 'idle' | 'verifying' | 'sending' | 'sent' | 'brief'
 
 export function Inquiry({ tab, onTab }: { tab: InquiryTab; onTab: (t: InquiryTab) => void }) {
   const [values, setValues] = useState<Record<InquiryTab, Record<string, string>>>({ sponsor: {}, guest: {}, press: {} })
@@ -99,6 +100,7 @@ export function Inquiry({ tab, onTab }: { tab: InquiryTab; onTab: (t: InquiryTab
   const form = forms[tab]
   const v = values[tab]
   const hasBackend = Boolean(FORMSPREE_ENDPOINT)
+  const shield = useTurnstile(hasBackend ? TURNSTILE_SITE_KEY : '')
 
   const set = (name: string, value: string) => {
     setValues((prev) => ({ ...prev, [tab]: { ...prev[tab], [name]: value } }))
@@ -133,11 +135,22 @@ export function Inquiry({ tab, onTab }: { tab: InquiryTab; onTab: (t: InquiryTab
       return
     }
     setCopied(false)
+    // Honeypot tripped: look successful to the bot, send nothing.
+    if (isBot(e.currentTarget as HTMLFormElement)) return setStatus((s) => ({ ...s, [tab]: 'sent' }))
     if (hasBackend) {
-      setStatus((s) => ({ ...s, [tab]: 'sending' }))
-      const ok = await postForm(FORMSPREE_ENDPOINT, { _subject: form.subject(v), type: form.label, ...v })
+      const at = tab
+      let token: string | null = null
+      if (shield.enabled) {
+        setStatus((s) => ({ ...s, [at]: 'verifying' }))
+        token = await shield.getToken()
+        // Verification unavailable (blocked script, network, timeout): hand off instead.
+        if (!token) return setStatus((s) => ({ ...s, [at]: 'brief' }))
+      }
+      setStatus((s) => ({ ...s, [at]: 'sending' }))
+      const ok = await postForm(FORMSPREE_ENDPOINT, { _subject: form.subject(v), type: form.label, ...v, _gotcha: '' }, token)
+      shield.reset()
       // If delivery fails, never dead-end: fall through to the email/copy hand-off.
-      setStatus((s) => ({ ...s, [tab]: ok ? 'sent' : 'brief' }))
+      setStatus((s) => ({ ...s, [at]: ok ? 'sent' : 'brief' }))
     } else {
       setStatus((s) => ({ ...s, [tab]: 'brief' }))
     }
@@ -308,9 +321,11 @@ export function Inquiry({ tab, onTab }: { tab: InquiryTab; onTab: (t: InquiryTab
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
                   onSubmit={submit}
+                  onFocus={shield.arm}
                   noValidate
-                  className="mt-6"
+                  className="relative mt-6"
                 >
+                  <Honeypot />
                   <p className="text-sm text-muted">{form.intro}</p>
                   <div className="mt-5 grid gap-4 sm:grid-cols-2">
                     {form.fields.map((f) => {
@@ -373,13 +388,22 @@ export function Inquiry({ tab, onTab }: { tab: InquiryTab; onTab: (t: InquiryTab
                       )
                     })}
                   </div>
+                  {shield.widget}
                   <button
                     type="submit"
-                    disabled={current === 'sending'}
+                    disabled={current === 'sending' || current === 'verifying'}
                     className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-crimson px-6 text-base font-semibold text-white shadow-[0_12px_40px_-12px_rgba(200,16,46,0.9)] transition hover:bg-crimson-hover disabled:opacity-70 sm:w-auto sm:text-sm"
                   >
-                    {current === 'sending' ? 'Sending…' : hasBackend ? form.send : form.prepare} <Send className="size-4" />
+                    {current === 'verifying' ? 'Verifying…' : current === 'sending' ? 'Sending…' : hasBackend ? form.send : form.prepare} <Send className="size-4" />
                   </button>
+                  {hasBackend && shield.enabled && (
+                    <p className="mt-3 flex items-center gap-1.5 text-xs text-white/50">
+                      <ShieldCheck className="size-3.5 shrink-0 text-emerald-400/80" />
+                      {shield.state === 'error'
+                        ? 'Spam check unavailable — you can still send your brief by email.'
+                        : 'Spam-protected by Cloudflare Turnstile. No puzzles for most visitors.'}
+                    </p>
+                  )}
                   {!hasBackend && (
                     <p className="mt-3 text-xs text-white/50">
                       Next step: send your brief to {brand.email} with your email app, or copy it for WhatsApp / LinkedIn.

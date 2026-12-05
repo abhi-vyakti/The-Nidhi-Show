@@ -611,11 +611,18 @@ export const mediaKit = {
 }
 
 // ── Inquiry ──────────────────────────────────────────────────────────────────
-// ── Form delivery ─────────────────────────────────────────────────────────────
-// REPLACE: paste a Formspree (or compatible JSON) endpoint, e.g. 'https://formspree.io/f/abcdwxyz'.
-// When empty, forms prepare a brief and hand off to the visitor's email app / clipboard instead.
+// ── Form delivery & spam protection ───────────────────────────────────────────
+// REPLACE: your Formspree form endpoint, e.g. 'https://formspree.io/f/abcdwxyz'
+// (Formspree dashboard → your form → Integration). When empty, forms prepare a brief and
+// hand off to the visitor's email app / clipboard instead — nothing is ever lost.
 export const FORMSPREE_ENDPOINT = ''
-export const NEWSLETTER_ENDPOINT = ''
+// The Briefing Club sign-up reuses the same form by default (tagged "Briefing Club" in the
+// subject line). REPLACE with a second Formspree endpoint if you want sign-ups kept apart.
+export const NEWSLETTER_ENDPOINT = FORMSPREE_ENDPOINT
+// REPLACE: Cloudflare Turnstile SITE key (public — safe to commit). The SECRET key goes only
+// in Formspree → form Settings → CAPTCHA → Cloudflare Turnstile. Leave empty to disable.
+// For local testing Cloudflare provides '1x00000000000000000000AA' (always passes).
+export const TURNSTILE_SITE_KEY = ''
 
 export const inquiry = {
   headquarters: 'Studio Headquarters — Noida, Uttar Pradesh, India',
