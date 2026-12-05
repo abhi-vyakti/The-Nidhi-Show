@@ -15,6 +15,7 @@ import {
   type BrandCategoryKey,
 } from '../data/brandDeals'
 import { findEpisode, inquiry, sponsorPackages, type Episode } from '../data/showData'
+import { scrollToId } from '../lib/scroll'
 import { Reveal, SectionEyebrow } from './Reveal'
 import { ViralShorts } from './ViralShorts'
 import { YouTubeThumb } from './YouTubeThumb'
@@ -189,45 +190,68 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
                     {cat.integration}
                   </p>
                 </div>
-                <div className="mt-5 rounded-2xl border border-white/10 bg-obsidian/60 p-4">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Recommended package</p>
-                  {pkg ? (
-                    <p className="mt-1 font-serif text-lg font-bold text-ink">
-                      {pkg.title}
-                      <span className="ml-2 font-sans text-sm font-semibold text-gold">
-                        {pkg.budget} {pkg.term}
+                <a
+                  href="#media-kit"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    scrollToId('media-kit')
+                  }}
+                  className="group mt-5 flex flex-col items-start gap-3 rounded-2xl sm:flex-row sm:items-center sm:justify-between sm:gap-4 border border-white/10 bg-obsidian/60 p-4 transition hover:border-gold/40"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-muted">Recommended package</span>
+                    <span className="mt-1 block font-serif text-lg font-bold text-ink">{pkg ? pkg.title : 'Custom plan · start with a 1-month pilot'}</span>
+                    {pkg && (
+                      <span className="mt-0.5 block text-sm text-muted">
+                        <span className="font-semibold text-gold">{pkg.budget}</span> {pkg.term}
                       </span>
-                    </p>
-                  ) : (
-                    <p className="mt-1 font-serif text-lg font-bold text-ink">Custom plan · start with a 1-month pilot</p>
-                  )}
-                </div>
+                    )}
+                  </span>
+                  <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-ink transition group-hover:text-gold">
+                    See what’s included <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+                  </span>
+                </a>
               </div>
 
               <div className="min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Proof from the archive</p>
-                <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                  {proof.map((e) => (
-                    <li key={e.id} className="min-w-0">
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Proof from the archive</p>
+                  <p className="text-xs text-muted">Tap to watch</p>
+                </div>
+                {/* Video cards at a true 16:9, so YouTube thumbnails are never cropped. With an odd
+                    count the first card spans the row. */}
+                <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {proof.map((e, i) => (
+                    <li key={e.id} className={`min-w-0 ${proof.length % 2 === 1 && i === 0 ? 'sm:col-span-2' : ''}`}>
                       <button
                         type="button"
                         onClick={() => onOpenEpisode(e)}
-                        className="group flex w-full min-w-0 gap-3 rounded-2xl border border-white/10 bg-obsidian/60 p-2.5 text-left transition hover:border-gold/40"
+                        aria-label={`Play: ${e.title}`}
+                        className="group flex h-full w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-obsidian/60 text-left transition hover:-translate-y-0.5 hover:border-gold/40"
                       >
-                        <span className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-xl bg-black sm:w-32">
-                          <YouTubeThumb id={e.id} maxres={e.hasMaxresThumb !== false} vertical={e.vertical} className="size-full" />
-                          <span className="absolute inset-0 grid place-items-center bg-black/25 opacity-0 transition group-hover:opacity-100">
-                            <Play className="size-6 fill-white text-white" />
+                        <span className="relative block aspect-video w-full overflow-hidden bg-black">
+                          <span className="absolute inset-0">
+                            <YouTubeThumb id={e.id} maxres={e.hasMaxresThumb !== false} vertical={e.vertical} className="transition duration-500 group-hover:scale-[1.03]" />
                           </span>
-                        </span>
-                        <span className="min-w-0 py-0.5">
-                          <span className="line-clamp-2 text-sm font-semibold leading-snug text-ink">{e.title}</span>
-                          <span className="mt-1 block truncate text-xs text-muted">{e.guest ?? 'Nidhi Explained'}</span>
+                          <span aria-hidden className="absolute inset-0 grid place-items-center bg-black/0 transition group-hover:bg-black/30">
+                            <span className="grid size-12 place-items-center rounded-full bg-crimson/90 opacity-0 shadow-lg transition group-hover:opacity-100">
+                              <Play className="ml-0.5 size-5 fill-white text-white" />
+                            </span>
+                          </span>
                           {e.badge && (
-                            <span className="mt-1.5 inline-block rounded-full bg-crimson/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-crimson-hover">
+                            <span className="absolute left-2 top-2 rounded-md bg-black/75 px-2 py-0.5 text-[11px] font-semibold text-ink backdrop-blur-sm">
                               {e.badge}
                             </span>
                           )}
+                          {e.duration && (
+                            <span className="absolute bottom-2 right-2 rounded-md bg-black/80 px-1.5 py-0.5 text-[11px] font-semibold text-ink [font-variant-numeric:tabular-nums]">
+                              {e.duration}
+                            </span>
+                          )}
+                        </span>
+                        <span className="block p-3.5">
+                          <span className="line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-gold">{e.title}</span>
+                          <span className="mt-1 block truncate text-xs text-muted">{e.guest ?? 'Nidhi Explained'}</span>
                         </span>
                       </button>
                     </li>
