@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarRange, Check, Lightbulb, Play, Quote } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   audienceAsOf,
   brandCategories,
@@ -45,6 +45,16 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
   }, [initialCategory])
 
   const cat = getBrandCategory(catKey)!
+  const catCard = useRef<HTMLDivElement>(null)
+  /** Phones: keep the chosen chip centred in the swipe row and the whole answer in view. */
+  const pickCategory = (key: BrandCategoryKey, chip: HTMLElement) => {
+    setCatKey(key)
+    if (window.matchMedia('(min-width: 640px)').matches) return
+    const smooth = window.matchMedia('(prefers-reduced-motion: no-preference)').matches ? 'smooth' : 'auto'
+    chip.scrollIntoView({ behavior: smooth, block: 'nearest', inline: 'center' })
+    const top = catCard.current?.getBoundingClientRect().top ?? 0
+    if (top < 0 || top > 120) catCard.current?.scrollIntoView({ behavior: smooth, block: 'start' })
+  }
   const pkg = cat.packageIndex !== null ? sponsorPackages[cat.packageIndex] : null
   const proof = cat.proofEpisodes.map(findEpisode).filter((e): e is Episode => Boolean(e))
   const dur = campaignDurations.find((d) => d.key === duration)!
@@ -169,21 +179,22 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
 
         {/* Category fit */}
         <Reveal className="mt-12">
-          <div className="rounded-3xl border border-white/10 bg-charcoal p-5 sm:p-8">
-            <h3 className="font-serif text-2xl font-bold text-ink">Pick your category</h3>
-            <div role="group" aria-label="Brand category" className="mt-5 flex flex-wrap gap-2">
+          <div ref={catCard} className="scroll-mt-[4.5rem] rounded-3xl border border-white/10 bg-charcoal p-4 sm:scroll-mt-24 sm:p-8">
+            <h3 className="font-serif text-xl font-bold text-ink sm:text-2xl">Pick your category</h3>
+            {/* Phones: one swipeable row, so the answer starts right under it. Wraps from sm up. */}
+            <div role="group" aria-label="Brand category" className="chip-rail no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:mt-5 sm:flex-wrap sm:overflow-visible sm:px-0">
               {brandCategories.map((c) => (
-                <button key={c.key} type="button" aria-pressed={c.key === catKey} onClick={() => setCatKey(c.key)} className={pill(c.key === catKey)}>
+                <button key={c.key} type="button" aria-pressed={c.key === catKey} onClick={(ev) => pickCategory(c.key, ev.currentTarget)} className={`shrink-0 whitespace-nowrap ${pill(c.key === catKey)}`}>
                   {c.label}
                 </button>
               ))}
             </div>
 
-            <div className="mt-7 grid gap-6 lg:grid-cols-[1fr_1.15fr] lg:gap-8">
+            <div className="mt-4 grid gap-5 sm:mt-7 sm:gap-6 lg:grid-cols-[1fr_1.15fr] lg:gap-8">
               <div className="min-w-0">
-                <h4 className="font-serif text-2xl font-bold leading-snug text-ink">{cat.label}</h4>
-                <p className="mt-3 text-base leading-relaxed text-ink/85">{cat.angle}</p>
-                <div className="mt-5 flex gap-3 rounded-2xl border border-gold/20 bg-gold/5 p-4">
+                <h4 className="hidden font-serif text-2xl font-bold leading-snug text-ink sm:block">{cat.label}</h4>
+                <p className="text-[15px] leading-relaxed text-ink/85 sm:mt-3 sm:text-base">{cat.angle}</p>
+                <div className="mt-4 flex gap-3 rounded-2xl border border-gold/20 bg-gold/5 p-4 sm:mt-5">
                   <Lightbulb className="mt-0.5 size-5 shrink-0 text-gold" />
                   <p className="text-sm leading-relaxed text-ink/85">
                     <span className="font-semibold text-gold">Campaign idea: </span>
@@ -196,7 +207,7 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
                     e.preventDefault()
                     scrollToId('media-kit')
                   }}
-                  className="group mt-5 flex flex-col items-start gap-3 rounded-2xl sm:flex-row sm:items-center sm:justify-between sm:gap-4 border border-white/10 bg-obsidian/60 p-4 transition hover:border-gold/40"
+                  className="group mt-4 flex items-center justify-between gap-3 rounded-2xl sm:mt-5 sm:gap-4 border border-white/10 bg-obsidian/60 p-4 transition hover:border-gold/40"
                 >
                   <span className="min-w-0">
                     <span className="block text-[11px] font-bold uppercase tracking-wider text-muted">Recommended package</span>
@@ -208,7 +219,8 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
                     )}
                   </span>
                   <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-ink transition group-hover:text-gold">
-                    See what’s included <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+                    <span className="hidden sm:inline">See what’s included</span>
+                    <ArrowRight className="size-5 transition group-hover:translate-x-0.5 sm:size-4" aria-label="See what’s included" />
                   </span>
                 </a>
               </div>
@@ -220,16 +232,17 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
                 </div>
                 {/* Video cards at a true 16:9, so YouTube thumbnails are never cropped. With an odd
                     count the first card spans the row. */}
-                <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                {/* Phones: compact rows (thumbnail left). From sm up: 16:9 video cards. */}
+                <ul className="mt-3 grid gap-2 sm:grid-cols-2 sm:gap-3">
                   {proof.map((e, i) => (
-                    <li key={e.id} className={`min-w-0 ${proof.length % 2 === 1 && i === 0 ? 'sm:col-span-2' : ''}`}>
+                    <li key={e.id} className={`min-w-0 ${proof.length % 2 === 1 && i === 0 ? 'sm:col-span-2' : ''} ${i >= 2 ? 'max-sm:hidden' : ''}`}>
                       <button
                         type="button"
                         onClick={() => onOpenEpisode(e)}
                         aria-label={`Play: ${e.title}`}
-                        className="group flex h-full w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-obsidian/60 text-left transition hover:-translate-y-0.5 hover:border-gold/40"
+                        className="group flex h-full w-full min-w-0 items-center overflow-hidden rounded-2xl border border-white/10 bg-obsidian/60 text-left transition hover:-translate-y-0.5 hover:border-gold/40 sm:flex-col sm:items-stretch"
                       >
-                        <span className="relative block aspect-video w-full overflow-hidden bg-black">
+                        <span className="relative block aspect-video w-28 shrink-0 overflow-hidden bg-black sm:w-full">
                           <span className="absolute inset-0">
                             <YouTubeThumb id={e.id} maxres={e.hasMaxresThumb !== false} vertical={e.vertical} className="transition duration-500 group-hover:scale-[1.03]" />
                           </span>
@@ -239,19 +252,23 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
                             </span>
                           </span>
                           {e.badge && (
-                            <span className="liquid-glass absolute left-2 top-2 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-ink [--lg-dim:62%]">
+                            <span className="liquid-glass absolute left-2 top-2 hidden rounded-full sm:inline px-2.5 py-0.5 text-[11px] font-semibold text-ink [--lg-dim:62%]">
                               {e.badge}
                             </span>
                           )}
                           {e.duration && (
-                            <span className="liquid-glass absolute bottom-2 right-2 rounded-full px-2 py-0.5 text-[11px] font-semibold text-ink [--lg-dim:62%] [font-variant-numeric:tabular-nums]">
+                            <span className="liquid-glass absolute bottom-2 right-2 hidden rounded-full sm:inline px-2 py-0.5 text-[11px] font-semibold text-ink [--lg-dim:62%] [font-variant-numeric:tabular-nums]">
                               {e.duration}
                             </span>
                           )}
                         </span>
-                        <span className="block p-3.5">
+                        <span className="block min-w-0 px-3 py-2 sm:p-3.5">
                           <span className="line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-gold">{e.title}</span>
-                          <span className="mt-1 block truncate text-xs text-muted">{e.guest ?? 'Nidhi Explained'}</span>
+                          <span className="mt-1 block truncate text-xs text-muted">
+                            {e.guest ?? 'Nidhi Explained'}
+                            {/* The thumbnail is too small for overlays on phones, so the runtime moves here. */}
+                            {e.duration && <span className="tabular-nums sm:hidden"> · {e.duration}</span>}
+                          </span>
                         </span>
                       </button>
                     </li>
