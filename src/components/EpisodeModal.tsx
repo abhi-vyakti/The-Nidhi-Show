@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Bell, Check, Clock, ExternalLink, Link2, ListOrdered, Play, X } from 'lucide-react'
+import { Check, Clock, ExternalLink, Link2, ListOrdered, Play, X } from 'lucide-react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { brand, embedUrl, getPlatform, watchUrl, type Episode, youtubeSubscribeUrl } from '../data/showData'
@@ -159,11 +159,29 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
             {e.type === 'podcast' ? 'The Nidhi Show' : brand.explainerName}
           </span>
           <p className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{e.title}</p>
+          {/* YouTube actions live in the sticky header so they're on screen the whole time. */}
+          <a
+            href={watchUrl(e.id, start)}
+            target="_blank"
+            rel="noreferrer"
+            className="hidden min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-white/15 px-3.5 text-xs font-semibold text-ink transition hover:border-gold hover:text-gold md:inline-flex"
+          >
+            Watch on YouTube <ExternalLink className="size-3.5 opacity-70" />
+          </a>
+          <a
+            href={youtubeSubscribeUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-crimson px-3.5 text-xs font-semibold text-white transition hover:bg-crimson-hover sm:min-h-10 sm:px-4"
+          >
+            <YouTubeIcon className="size-4" /> Subscribe
+          </a>
           <button
             type="button"
             onClick={share}
+            aria-label={shareState === 'idle' ? 'Share episode' : undefined}
             aria-live="polite"
-            className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition sm:min-h-10 ${
+            className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition sm:min-h-10 sm:px-3.5 ${
               shareState === 'copied'
                 ? 'border-emerald-500/40 text-emerald-300'
                 : shareState === 'failed'
@@ -187,8 +205,7 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
                   'Copy failed'
                 ) : (
                   <>
-                    <span className="sm:hidden">Share</span>
-                    <span className="hidden sm:inline">Share Episode</span>
+                    <span className="hidden sm:inline">Share</span>
                   </>
                 )}
               </motion.span>
@@ -226,41 +243,30 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
                   <Clock className="size-3.5" /> {e.duration}
                 </span>
                 {e.badge && <span className="text-muted">• {e.badge}</span>}
+                <a
+                  href={watchUrl(e.id, start)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="-my-3 ml-auto inline-flex min-h-11 items-center gap-1 normal-case tracking-normal text-ink/80 transition hover:text-gold md:hidden"
+                >
+                  Watch on YouTube <ExternalLink className="size-3.5 opacity-70" />
+                </a>
               </div>
               <h2 id="episode-modal-title" className="mt-4 font-serif text-2xl font-bold leading-tight text-ink sm:text-3xl">
                 {e.title}
               </h2>
               <p className="mt-2 text-sm text-gold/90">{e.guest ? `with ${e.guest}` : `${brand.explainerName} with ${brand.host}`}</p>
               <p className="mt-4 text-base leading-relaxed text-muted">{e.summary}</p>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              {spotify.verified && (
                 <a
-                  href={watchUrl(e.id, start)}
+                  href={spotify.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-crimson px-5 text-sm font-semibold text-white transition hover:bg-crimson-hover"
+                  className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 px-5 text-sm font-semibold text-ink transition hover:border-[#1DB954] hover:text-[#1DB954]"
                 >
-                  <YouTubeIcon className="size-4" /> Watch on YouTube <ExternalLink className="size-3.5 opacity-70" />
+                  <SpotifyIcon className="size-4" /> Listen on Spotify
                 </a>
-                {spotify.verified ? (
-                  <a
-                    href={spotify.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 px-5 text-sm font-semibold text-ink transition hover:border-[#1DB954] hover:text-[#1DB954]"
-                  >
-                    <SpotifyIcon className="size-4" /> Listen on Spotify
-                  </a>
-                ) : (
-                  <a
-                    href={youtubeSubscribeUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 px-5 text-sm font-semibold text-ink transition hover:border-gold hover:text-gold"
-                  >
-                    <Bell className="size-4" /> Subscribe on YouTube
-                  </a>
-                )}
-              </div>
+              )}
             </div>
           </div>
 
