@@ -1,13 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, BadgeCheck, Briefcase, Download, FileText, HeartPulse, Lock, Shield, ShieldCheck, X } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Download, FileText, Lock, ShieldCheck, X } from 'lucide-react'
 import { useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { audienceAsOf } from '../data/brandDeals'
 import { activePlatforms, audience, brand, mediaKit, platformStats, sponsorPackages, totalFollowers } from '../data/showData'
 import { useModalBehaviour } from './EpisodeModal'
 import { Reveal, SectionEyebrow } from './Reveal'
-
-const pkgIcons = { health: HeartPulse, career: Briefcase, defense: Shield }
 
 /** Built by scripts/media-kit-pdf.mjs on every deploy, from the same data as the page. */
 export const MEDIA_KIT_PDF = './The-Nidhi-Show-Sponsor-Media-Kit-2026.pdf'
@@ -60,11 +58,9 @@ export function MediaKit({ onOpenKit }: { onOpenKit: () => void }) {
                 <p className="mt-1 text-sm text-muted">One partner per category, so there are no competing reads. Prices are indicative.</p>
                 <div className="mt-6 grid gap-4 md:grid-cols-3">
                   {sponsorPackages.map((p) => {
-                    const Icon = pkgIcons[p.icon]
                     return (
                       <div key={p.title} className="flex flex-col rounded-2xl border border-white/10 bg-obsidian/60 p-5 transition hover:border-gold/40">
-                        <Icon className="size-5 text-gold" />
-                        <h4 className="mt-4 font-serif text-lg font-bold leading-snug text-ink">{p.title}</h4>
+                        <h4 className="font-serif text-lg font-bold leading-snug text-ink">{p.title}</h4>
                         <p className="mt-1.5 text-xs leading-relaxed text-gold/80">{p.alignment}</p>
                         <p className="mt-4 font-serif text-2xl font-bold text-ink">
                           {p.budget}

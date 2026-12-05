@@ -1,5 +1,5 @@
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion'
-import { ArrowRight, Megaphone, Mic } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { about, story, workWith } from '../data/showData'
 import { scrollToId } from '../lib/scroll'
@@ -151,12 +151,10 @@ function Clip({
 
 /** End of the story: send brands to the proof, guests to the guest brief. */
 function WorkWith() {
-  const icons = { brands: Megaphone, guests: Mic }
   const target = { brands: 'brand-fit', guests: 'guests' }
   return (
     <div className="mt-6 grid gap-4 md:grid-cols-2">
       {workWith.map((w, i) => {
-        const Icon = icons[w.key]
         return (
           <Reveal key={w.key} delay={0.08 * i} className="h-full">
             <a
@@ -167,9 +165,7 @@ function WorkWith() {
               }}
               className="group flex h-full flex-col rounded-2xl border border-white/10 bg-charcoal/60 p-6 transition hover:border-gold/50 sm:p-7"
             >
-              <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold/90">
-                <Icon className="size-4" /> {w.label}
-              </span>
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-gold/90">{w.label}</span>
               <span className="mt-3 block font-serif text-2xl font-bold text-ink sm:text-3xl">{w.title}</span>
               <span className="mt-2 block max-w-lg text-sm leading-relaxed text-muted sm:text-base">{w.body}</span>
               <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-ink transition group-hover:text-gold">

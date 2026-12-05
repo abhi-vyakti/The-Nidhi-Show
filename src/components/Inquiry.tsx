@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, Clock, Copy, Mail, MapPin, PenLine, Send, ShieldCheck } from 'lucide-react'
+import { Check, Copy, Mail, PenLine, Send, ShieldCheck } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { packageOptions } from '../data/brandDeals'
 import { brand, FORMSPREE_ENDPOINT, inquiry, TURNSTILE_SITE_KEY } from '../data/showData'
@@ -192,37 +192,24 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
             Brand partnerships, guest pitches, speaking and press. Every message is read by a person on Nidhi’s team.
           </p>
 
-          <ul className="mt-10 space-y-5">
-            <li className="flex gap-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/10 bg-charcoal text-gold">
-                <MapPin className="size-5" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold text-ink">{brand.location}</span>
-                <span className="block text-sm text-muted">{inquiry.headquarters}</span>
-              </span>
-            </li>
-            <li className="flex gap-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/10 bg-charcoal text-gold">
-                <Clock className="size-5" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold text-ink">24-hour response</span>
-                <span className="block text-sm text-muted">{inquiry.responsePromise}</span>
-              </span>
-            </li>
-            <li>
-              <a href={`mailto:${brand.email}`} className="group flex min-h-11 gap-4">
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/10 bg-charcoal text-gold transition group-hover:border-gold/50">
-                  <Mail className="size-5" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-ink">Business email</span>
-                  <span className="block break-all text-sm text-gold underline-offset-4 group-hover:underline">{brand.email}</span>
-                </span>
-              </a>
-            </li>
-          </ul>
+          <dl className="mt-10 divide-y divide-white/10 border-y border-white/10">
+            <div className="py-4">
+              <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Email</dt>
+              <dd className="mt-1">
+                <a href={`mailto:${brand.email}`} className="-my-2 inline-flex min-h-11 items-center break-all text-base font-semibold text-gold underline-offset-4 hover:underline">
+                  {brand.email}
+                </a>
+              </dd>
+            </div>
+            <div className="py-4">
+              <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Reply time</dt>
+              <dd className="mt-1 text-sm text-ink">{inquiry.responsePromise}</dd>
+            </div>
+            <div className="py-4">
+              <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Based in</dt>
+              <dd className="mt-1 text-sm text-ink">{inquiry.headquarters}</dd>
+            </div>
+          </dl>
         </Reveal>
 
         <Reveal delay={0.05} className="min-w-0">

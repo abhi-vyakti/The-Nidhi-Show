@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarRange, Check, Lightbulb, Play, Quote, Target } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarRange, Check, Lightbulb, Play, Quote } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import {
   audienceAsOf,
@@ -169,12 +169,7 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
         {/* Category fit */}
         <Reveal className="mt-12">
           <div className="rounded-3xl border border-white/10 bg-charcoal p-5 sm:p-8">
-            <div className="flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-xl bg-crimson/15 text-crimson-hover">
-                <Target className="size-5" />
-              </span>
-              <h3 className="font-serif text-2xl font-bold text-ink">Pick your category</h3>
-            </div>
+            <h3 className="font-serif text-2xl font-bold text-ink">Pick your category</h3>
             <div role="group" aria-label="Brand category" className="mt-5 flex flex-wrap gap-2">
               {brandCategories.map((c) => (
                 <button key={c.key} type="button" aria-pressed={c.key === catKey} onClick={() => setCatKey(c.key)} className={pill(c.key === catKey)}>
