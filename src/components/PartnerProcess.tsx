@@ -1,6 +1,14 @@
-import { ArrowRight, ChevronDown, ShieldCheck } from 'lucide-react'
+import { ArrowRight, ChevronDown } from 'lucide-react'
 import { brandFaq, partnershipSteps } from '../data/brandDeals'
 import { Reveal, SectionEyebrow } from './Reveal'
+
+/** One line each, summarising the FAQ answers below. */
+const atAGlance = [
+  ['Disclosure', 'Labelled on every integration, per ASCI'],
+  ['Script', 'Your team approves it before it goes live'],
+  ['Exclusivity', '90 days, or 6 months on half-year deals'],
+  ['Pilot', 'One month, from ₹1–3 Lakh'],
+] as const
 
 /** How a partnership works + the questions brand and legal teams always ask. */
 export function PartnerProcess({ onStart }: { onStart: () => void }) {
@@ -32,9 +40,15 @@ export function PartnerProcess({ onStart }: { onStart: () => void }) {
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">
               Straight answers on disclosure, approvals, exclusivity and reporting, so your legal and procurement teams can move fast.
             </p>
-            <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-semibold text-emerald-300">
-              <ShieldCheck className="size-4" /> ASCI-compliant disclosure on every integration
-            </p>
+            {/* The short version of the answers, for the person skimming on behalf of legal. */}
+            <dl className="mt-6 max-w-sm divide-y divide-white/10 border-y border-white/10 text-sm">
+              {atAGlance.map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[6.5rem_1fr] gap-3 py-3">
+                  <dt className="text-muted">{k}</dt>
+                  <dd className="text-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
             <div>
               <button
                 type="button"
