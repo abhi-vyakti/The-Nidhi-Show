@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { useRef } from 'react'
 import { ArrowRight, Play } from 'lucide-react'
 import { activePlatforms, findEpisode, hero, images, platformStats, totalFollowers } from '../data/showData'
 import { PlatformIcon } from './PlatformIcons'
@@ -18,14 +19,38 @@ type Props = {
  */
 export function Hero({ onWatchFeatured, onSponsor }: Props) {
   const featured = findEpisode(hero.featuredEpisodeId)!
+  // A beat after the headline lands, "30 seconds." is struck through in crimson: the
+  // soundbite era crossed out. As the visitor scrolls on, the portrait drifts up a touch.
+  const sectionRef = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] })
+  const portraitY = useTransform(scrollYProgress, [0, 1], [0, -60])
+  const reduce = useReducedMotion()
 
   return (
-    <section id="top" className="relative overflow-hidden">
+    <section ref={sectionRef} id="top" className="relative overflow-hidden">
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:pb-18 lg:pt-12">
         <div className="min-w-0">
           <h1 className="font-serif text-[2.4rem] font-bold leading-[1.05] tracking-tight text-ink sm:text-6xl lg:text-[3.6rem] xl:text-[4rem]">
-            <span className="block">{hero.headlineA}</span>
+            <span className="block">
+              {hero.headlineA}{' '}
+              <span className="relative inline-block">
+                <motion.span
+                  initial={reduce ? false : { opacity: 1 }}
+                  animate={{ opacity: 0.5 }}
+                  transition={{ delay: 1.15, duration: 0.5 }}
+                >
+                  {hero.headlineStrike}
+                </motion.span>
+                <motion.span
+                  aria-hidden
+                  initial={reduce ? false : { scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ delay: 0.9, duration: 0.55, ease: [0.65, 0, 0.35, 1] }}
+                  className="absolute left-0 right-[0.2em] top-[55%] h-[0.08em] origin-left rounded-full bg-crimson"
+                />
+              </span>
+            </span>
             <span className="mt-1 block text-gold">{hero.headlineB}</span>
           </h1>
 
@@ -86,6 +111,7 @@ export function Hero({ onWatchFeatured, onSponsor }: Props) {
           initial={{ scale: 0.985 }}
           animate={{ scale: 1 }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          style={reduce ? undefined : { y: portraitY }}
           className="relative mx-auto w-full max-w-[440px] lg:max-w-[470px]"
         >
           <div className="relative rounded-[1.5rem] border border-white/10 shadow-2xl shadow-black/60">

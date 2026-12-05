@@ -14,6 +14,7 @@ import { Navbar } from './components/Navbar'
 import { PartnerProcess } from './components/PartnerProcess'
 import { PreviewBar } from './components/PreviewBar'
 import { ProposalBanner } from './components/ProposalBanner'
+import { Story } from './components/Story'
 import { TrustStrip } from './components/TrustStrip'
 import { packageOptionLabel } from './data/brandDeals'
 import { brand, findEpisode, hero, type ContentType, type Episode, type TrackId } from './data/showData'
@@ -109,6 +110,7 @@ function Site() {
       <main>
         <Hero onWatchFeatured={() => openEpisode(findEpisode(hero.featuredEpisodeId)!)} onSponsor={() => goToInquiry('sponsor')} />
         <TrustStrip />
+        <Story />
         <BingeTracks activeTrack={track} onSelect={selectTrack} />
         <ContentHub tab={hubTab} onTab={changeHubTab} track={track} onClearTrack={() => setTrack(null)} onOpen={(e) => openEpisode(e)} />
         <About />

@@ -132,7 +132,8 @@ export const images = {
 export const hero = {
   // TV gives a guest a soundbite; the show gives them the whole conversation. Most episodes
   // run 60–110 minutes (audited Dec 2026), so "an hour" is the honest, conservative claim.
-  headlineA: 'TV news gave them 30 seconds.',
+  headlineA: 'TV news gave them',
+  headlineStrike: '30 seconds.', // struck through as the visitor scrolls
   headlineB: 'Nidhi gives them an hour.',
   hindiTagline: 'पूरी बात, इत्मीनान से', // "The whole story, without the rush"
   subheadline:
@@ -179,6 +180,48 @@ export const featuredGuests = [
   'Vindu Dara Singh',
   'Sonu Sharma',
 ]
+
+// ── The story (pinned scroll section) ─────────────────────────────────────────
+// Told as an edit timeline: the timecode runs from 0:30 (a TV soundbite) to 1:16:19,
+// the runtime of the most-watched episode. Every fact is from the Dec 2026 audit.
+export const story = {
+  startSeconds: 30,
+  endSeconds: 4579, // 1:16:19, In8BIRxJEyQ
+  chapters: [
+    {
+      label: 'The newsroom',
+      kicker: 'Two decades on air',
+      title: 'Twenty years of 30-second answers.',
+      body: 'Deputy Editor and prime-time anchor at TV9 Bharatvarsh. Before that Republic Bharat, ABP News, Zee News, India News and NewsX. Breaking news, election nights, and debates where nobody got to finish a sentence.',
+      stat: '20+',
+      statLabel: 'years on national TV',
+    },
+    {
+      label: 'The walk-out',
+      kicker: '2026',
+      title: 'Then she left the studio desk.',
+      body: 'Nidhi went independent and built a show around the one thing TV never had time for: the whole answer. Hindi and Hinglish, no panel, no shouting, no clock.',
+      stat: '120+',
+      statLabel: 'long-form episodes so far',
+    },
+    {
+      label: 'The hour',
+      kicker: 'The most-watched episode',
+      title: 'Seventy-six minutes with a Shankaracharya.',
+      body: 'Her most-watched conversation, with Shankaracharya Avimukteshwaranand Saraswati, runs 1 hour 16 minutes. More than 549,000 people have watched it.',
+      stat: '1:16:19',
+      statLabel: 'runtime, start to finish',
+    },
+    {
+      label: 'The audience',
+      kicker: 'YouTube · Instagram · Facebook',
+      title: 'Three million people pulled up a chair.',
+      body: '137 million YouTube views, 1.2 million on Instagram, 1.4 million across two Facebook accounts. People who would rather hear the whole story.',
+      stat: '3M+',
+      statLabel: 'followers across platforms',
+    },
+  ],
+}
 
 // ── Binge tracks ─────────────────────────────────────────────────────────────
 export const bingeTracks: { id: TrackId; title: string; hindi: string; description: string }[] = [
