@@ -29,7 +29,7 @@ export function MediaKit({ onOpenKit }: { onOpenKit: () => void }) {
           <div>
             <SectionEyebrow>Partner With The Show</SectionEyebrow>
             <h2 className="mt-4 max-w-2xl font-serif text-4xl font-bold leading-tight text-ink sm:text-5xl">
-              A trusted newsroom voice, <span className="italic text-gold">built for brands.</span>
+              A trusted newsroom voice, <span className="whitespace-nowrap italic text-gold">built for brands.</span>
             </h2>
           </div>
           <p className="max-w-md text-base text-muted">
@@ -198,7 +198,7 @@ function KitBody({ onClose, onRequestDeck }: { onClose: () => void; onRequestDec
 
         <div className="p-5 sm:p-8">
           <h2 id="kit-title" className="font-serif text-3xl font-bold text-ink sm:text-4xl">
-            The Nidhi Show <span className="italic text-gold">× Your Brand</span>
+            The Nidhi Show <span className="whitespace-nowrap italic text-gold">× Your Brand</span>
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-muted sm:text-base">
             Long-form Hindi &amp; Hinglish journalism with the credibility of a veteran prime-time anchor — and the reach of a 1.5M+ community across YouTube (333K+) and Instagram (1.2M+).

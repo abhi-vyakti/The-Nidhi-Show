@@ -81,7 +81,7 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
                 </>
               ) : (
                 <>
-                  See exactly where <span className="italic text-gold">your brand fits.</span>
+                  See exactly where <span className="whitespace-nowrap italic text-gold">your brand fits.</span>
                 </>
               )}
             </h2>

@@ -10,7 +10,7 @@ export function PartnerProcess({ onStart }: { onStart: () => void }) {
         <Reveal>
           <SectionEyebrow>How A Partnership Works</SectionEyebrow>
           <h2 id="how-it-works-title" className="mt-4 max-w-2xl font-serif text-4xl font-bold leading-tight text-ink sm:text-5xl">
-            From brief to live in <span className="italic text-gold">four clear steps.</span>
+            From brief to live in <span className="whitespace-nowrap italic text-gold">four clear steps.</span>
           </h2>
         </Reveal>
 

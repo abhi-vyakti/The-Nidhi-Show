@@ -187,7 +187,7 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
         <Reveal className="min-w-0">
           <SectionEyebrow>Work With Us</SectionEyebrow>
           <h2 className="mt-4 font-serif text-4xl font-bold leading-tight text-ink sm:text-5xl">
-            Let’s build something <span className="italic text-gold">India remembers.</span>
+            Let’s build something <span className="whitespace-nowrap italic text-gold">India remembers.</span>
           </h2>
           <p className="mt-5 max-w-md text-base leading-relaxed text-muted">
             Brand partnerships, guest pitches, speaking and press — every message is read by the team personally.

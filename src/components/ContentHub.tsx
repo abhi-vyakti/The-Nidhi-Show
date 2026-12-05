@@ -73,7 +73,7 @@ export function ContentHub({ tab, onTab, track, onClearTrack, onOpen }: Props) {
         <div className="min-w-0">
           <SectionEyebrow>The Content Hub</SectionEyebrow>
           <h2 className="mt-4 font-serif text-4xl font-bold leading-tight text-ink sm:text-5xl">
-            Long-form depth. <span className="italic text-gold">5-minute clarity.</span>
+            Long-form depth. <span className="whitespace-nowrap italic text-gold">5-minute clarity.</span>
           </h2>
         </div>
 
