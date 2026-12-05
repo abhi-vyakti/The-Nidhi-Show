@@ -291,7 +291,7 @@ export function PrintableMediaKit({ preparedFor }: { preparedFor?: string }) {
 
       <p className="mt-3 text-[10.5pt]">
         Long-form Hindi &amp; Hinglish conversations about real human stories, with the credibility of a 20+ year prime-time news anchor (TV9 Bharatvarsh,
-        Republic Bharat, ABP News, Zee News, India News / NewsX and Sahara Samay), now independent and digital-first. Most-watched podcast: 549K+ views.
+        Republic Bharat, ABP News, Zee News, India News / NewsX and Sahara Samay), now independent and digital-first. 137M+ YouTube views; top Nidhi Explained briefing: 711K+ views.
         Top Short: 7M+ views.
       </p>
 

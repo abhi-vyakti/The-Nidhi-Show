@@ -9,21 +9,21 @@ const chapters = story.chapters
 const N = chapters.length
 
 const pad = (n: number) => String(n).padStart(2, '0')
-/** 0:30, 12:05, 1:16:19: the way a runtime is written on YouTube. */
+/** 0:30, 12:05, 1:00:00: the way a runtime is written on YouTube. */
 const runtime = (s: number) => {
   const t = Math.round(s)
   const h = Math.floor(t / 3600)
   const m = Math.floor((t % 3600) / 60)
   return h ? `${h}:${pad(m)}:${pad(t % 60)}` : `${m}:${pad(t % 60)}`
 }
-/** Share of the episode bar a 30-second soundbite takes up (about 0.7%). */
+/** Share of the hour bar a 30-second soundbite takes up (under 1%). */
 const SOUNDBITE_SHARE = story.startSeconds / story.endSeconds
 
 /**
  * About Nidhi, then her story as four clips on an edit timeline, then a fork for brands and
  * guests. Nothing pins or hijacks the scroll: the clip bars fill as the timeline passes
  * through the viewport. Above it, two bars compare a 30-second TV soundbite with her
- * most-watched episode; the episode bar grows and its runtime counts up to 1:16:19.
+ * an hour on the show; the hour bar grows and its runtime counts up to 1:00:00.
  */
 export function About() {
   return (
@@ -88,7 +88,7 @@ function StoryTimeline() {
     <div ref={ref} id="story" className="mt-14 scroll-mt-24 sm:mt-20">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-10">
         <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-gold/90">The story so far</h3>
-        {/* Airtime, to scale: what TV gave a guest vs. what Nidhi gave her most-watched one. */}
+        {/* Airtime, to scale: what TV gives a guest vs. an hour on the show. */}
         <dl className="grid w-full max-w-md grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 text-xs sm:text-sm">
           <dt className="text-muted">A TV news soundbite</dt>
           <dd aria-hidden className="h-1.5 rounded-full bg-white/10">
@@ -96,7 +96,7 @@ function StoryTimeline() {
           </dd>
           <dd className="text-right font-mono tabular-nums text-muted">0:30</dd>
 
-          <dt className="text-ink">Her most-watched episode</dt>
+          <dt className="text-ink">An hour on The Nidhi Show</dt>
           <dd aria-hidden className="h-1.5 overflow-hidden rounded-full bg-white/10">
             <motion.span className="block h-full origin-left rounded-full bg-gold" style={{ scaleX: episodeBar }} />
           </dd>

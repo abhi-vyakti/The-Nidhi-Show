@@ -40,9 +40,9 @@ export const brandCategories: BrandCategory[] = [
     label: 'Devotional, Astrology & Ayurveda',
     short: 'Devotional',
     angle:
-      'Faith is the show’s biggest draw: the Shankaracharya conversation (549K+ views), Aniruddhacharya Ji (185K+) and Dr. Y. Rakhi (109K+), watched by families who spend on puja, astrology and Ayurveda.',
+      'Faith is one of the show’s biggest draws: Aniruddhacharya Ji (185K+ views) and Dr. Y. Rakhi’s Navratri special (109K+), watched by families who spend on puja, astrology and Ayurveda.',
     integration: 'A host read inside a festival special (Navratri, Diwali, Mahashivratri) plus a Reels series cut from the episode.',
-    proofEpisodes: ['In8BIRxJEyQ', 'wt6A2_uzFYc', 'xoDz4jQ_24U'],
+    proofEpisodes: ['wt6A2_uzFYc', 'xoDz4jQ_24U'],
     packageIndex: null,
     prospectTypes: ['Devotional & puja apps', 'Astrology platforms', 'Ayurveda & herbal brands', 'Spiritual tourism & pilgrimages', 'Festive & ethnic wear'],
   },
@@ -148,10 +148,10 @@ export const verifiableProof = [
     cta: 'Verify on Facebook',
   },
   {
-    value: '549K+',
-    label: 'Views on the most-watched podcast',
-    href: 'https://www.youtube.com/watch?v=In8BIRxJEyQ',
-    cta: 'Watch the episode',
+    value: '711K+',
+    label: 'Views on one Nidhi Explained briefing',
+    href: 'https://www.youtube.com/watch?v=MsNG_ekooMI',
+    cta: 'Watch the briefing',
   },
   {
     value: viralShortsSummary.peak,

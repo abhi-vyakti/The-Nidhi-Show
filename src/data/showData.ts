@@ -142,7 +142,8 @@ export const hero = {
   secondaryCta: 'Work with Nidhi',
   portraitPill: '3M+ followers · Noida', // YouTube + Instagram + both Facebook accounts
   // Portrait card + primary button. Her channel has no intro or trailer, so this is the best-watched
-  // podcast with an entirely positive tone (the #1, In8BIRxJEyQ, has a confrontational guest).
+  // podcast with an entirely positive tone. The channel's #1 (In8BIRxJEyQ) is deliberately kept out
+  // of the hero, the story and the brand pitch: the guest's tone is confrontational.
   featuredEpisodeId: '1wQVKUFgA2Y',
   featuredLabel: 'Start here · 164K+ views',
 }
@@ -185,11 +186,11 @@ export const featuredGuests = [
 ]
 
 // ── The story (pinned scroll section) ─────────────────────────────────────────
-// Told as an edit timeline: the timecode runs from 0:30 (a TV soundbite) to 1:16:19,
-// the runtime of the most-watched episode. Every fact is from the Dec 2026 audit.
+// Told as an edit timeline. The airtime bars above it compare a 30-second TV soundbite
+// with an hour on the show. Every fact is from the Dec 2026 audit.
 export const story = {
   startSeconds: 30,
-  endSeconds: 4579, // 1:16:19, In8BIRxJEyQ
+  endSeconds: 3600, // one hour
   chapters: [
     {
       label: 'The newsroom',
@@ -209,11 +210,11 @@ export const story = {
     },
     {
       label: 'The hour',
-      kicker: 'The most-watched episode',
-      title: 'Seventy-six minutes with a Shankaracharya.',
-      body: 'Her most-watched conversation, with Shankaracharya Avimukteshwaranand Saraswati, runs 1 hour 16 minutes. More than 549,000 people have watched it.',
-      stat: '1:16:19',
-      statLabel: 'runtime, start to finish',
+      kicker: 'No clock on the conversation',
+      title: 'An hour, and nobody gets cut off.',
+      body: 'Sudha Chandran on dancing after losing a leg. Sonu Sharma on his father’s debt. A Kargil veteran on what the war cost. Most conversations run past an hour, and every guest gets to finish.',
+      stat: '1 hr+',
+      statLabel: 'most conversations',
     },
     {
       label: 'The audience',
