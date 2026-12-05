@@ -287,7 +287,7 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
             <div className="min-w-0">
               <h3 className="font-serif text-xl font-bold text-ink sm:text-2xl">Plan your campaign in 30 seconds</h3>
 
-              <fieldset className="mt-4 sm:mt-6">
+              <fieldset className="mt-4 min-w-0 sm:mt-6">
                 <legend className="text-xs font-semibold text-ink/80">Main goal</legend>
                 <div className="mt-2 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
                   {campaignGoals.map((g) => (
@@ -299,7 +299,7 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
                 </div>
               </fieldset>
 
-              <fieldset className="mt-4 sm:mt-5">
+              <fieldset className="mt-4 min-w-0 sm:mt-5">
                 <legend className="text-xs font-semibold text-ink/80">Duration</legend>
                 <div className="mt-2 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
                   {campaignDurations.map((d) => (
@@ -312,7 +312,7 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
                 </div>
               </fieldset>
 
-              <fieldset className="mt-4 sm:mt-5">
+              <fieldset className="mt-4 min-w-0 sm:mt-5">
                 <legend className="text-xs font-semibold text-ink/80">
                   Formats (pick any)
                   <span className="font-normal text-muted sm:hidden"> · {formats.length} picked, swipe for more</span>
