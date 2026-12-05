@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, ListOrdered, Play, Search, X } from 'lucide-react'
+import { ArrowUpRight, Clock, ListOrdered, Play, Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import {
   bingeTracks,
@@ -285,8 +285,8 @@ function EpisodeCard({
   return (
     <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-charcoal transition duration-300 hover:-translate-y-1 hover:border-gold/50 hover:shadow-2xl hover:shadow-black/60 focus-within:border-gold/50 motion-reduce:hover:translate-y-0">
       <button type="button" onClick={onOpen} className="flex h-full flex-col text-left focus-visible:outline-none" aria-label={`Play ${e.title}`}>
-        {/* Thumbnail: nothing over the centre — play + duration pills sit on the bottom
-            edge so guest faces and headline text stay fully visible. */}
+        {/* Thumbnail: nothing on top of it. YouTube thumbnails carry their own text
+            (episode numbers, logos) in every corner, so Play and the runtime live below. */}
         <div className="relative aspect-video overflow-hidden bg-black">
           <YouTubeThumb
             id={e.id}
@@ -295,12 +295,6 @@ function EpisodeCard({
             eager={eager}
             className="transition duration-500 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
           />
-          <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-crimson px-2.5 py-1 text-[11px] font-semibold text-white transition group-hover:bg-crimson-hover">
-            <Play className="size-3 fill-white" /> Play
-          </span>
-          <span className="liquid-glass absolute bottom-2.5 right-2.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white [--lg-dim:62%]">
-            {e.duration}
-          </span>
         </div>
         <div className="flex flex-1 flex-col p-5">
           <div className="mb-3 flex flex-wrap items-center gap-1.5">
@@ -322,12 +316,18 @@ function EpisodeCard({
             {e.title}
           </h3>
           <p className="mt-1.5 text-sm text-muted">{e.guest ? `with ${e.guest}` : `${brand.explainerName} • with Nidhi Vasandani`}</p>
-          <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-4 text-[11px] font-medium text-white/50">
+          <div className="mt-auto flex items-center gap-x-4 pt-4 text-[11px] font-medium text-white/50">
+            <span className="inline-flex items-center gap-1.5 tabular-nums">
+              <Clock className="size-3.5 text-gold/80" /> {e.duration}
+            </span>
             {e.chapters.length > 0 && (
               <span className="inline-flex items-center gap-1.5">
                 <ListOrdered className="size-3.5 text-gold/80" /> {e.chapters.length} chapters
               </span>
             )}
+            <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-crimson px-3 py-1 text-[11px] font-semibold text-white transition group-hover:bg-crimson-hover">
+              <Play className="size-3 fill-white" /> Play
+            </span>
           </div>
         </div>
       </button>
