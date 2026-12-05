@@ -138,7 +138,7 @@ export function Hero({ onWatchFeatured, onWorkWith }: Props) {
                 type="button"
                 onClick={onWatchFeatured}
                 className="glass group absolute inset-x-3 bottom-3 flex items-center gap-3.5 rounded-2xl border border-white/15 p-3 text-left transition hover:border-gold/50 sm:inset-x-4 sm:bottom-4"
-                aria-label={`Play most watched episode: ${featured.title}`}
+                aria-label={`Play featured episode: ${featured.title}`}
               >
                 <span className="grid size-11 shrink-0 place-items-center rounded-full bg-crimson transition group-hover:bg-crimson-hover sm:size-12">
                   <Play className="ml-0.5 size-4 fill-white text-white" />

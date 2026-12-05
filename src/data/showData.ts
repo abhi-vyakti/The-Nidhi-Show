@@ -138,11 +138,13 @@ export const hero = {
   hindiTagline: 'पूरी बात, इत्मीनान से', // "The whole story, without the rush"
   subheadline:
     'For twenty years Nidhi Vasandani anchored the news on TV9 Bharatvarsh, Republic Bharat, ABP News and Zee News. Now she sits down with Shankaracharyas, Bollywood legends, investigators and people you have never heard of, and lets them finish.',
-  primaryCta: 'Watch the #1 Episode',
+  primaryCta: 'Watch a Full Episode',
   secondaryCta: 'Work with Nidhi',
   portraitPill: '3M+ followers · Noida', // YouTube + Instagram + both Facebook accounts
-  featuredEpisodeId: 'In8BIRxJEyQ', // the channel's most-watched podcast: the portrait card + primary button
-  featuredLabel: 'Most-watched podcast · 549K+ views',
+  // Portrait card + primary button. Her channel has no intro or trailer, so this is the best-watched
+  // podcast with an entirely positive tone (the #1, In8BIRxJEyQ, has a confrontational guest).
+  featuredEpisodeId: '1wQVKUFgA2Y',
+  featuredLabel: 'Start here · 164K+ views',
 }
 
 // ── Authority ────────────────────────────────────────────────────────────────
@@ -519,7 +521,6 @@ export const episodes: Episode[] = [
     guest: 'Sudha Chandran',
     category: 'Human Stories & Psychology',
     duration: '1:21:03',
-    badge: 'New',
     track: 'untold-stories',
     summary:
       'A road accident in 1981 took the classical dancer’s right leg. With the Jaipur Foot she learned to walk, then dance, again, a journey that became the film Mayuri. An emotional conversation about courage and never giving up.',
@@ -568,7 +569,6 @@ export const episodes: Episode[] = [
     guest: 'Padma Shri Dr. Mohsin Wali',
     category: 'Health & Wellness',
     duration: '1:29:44',
-    badge: 'New',
     track: 'mind-money',
     summary:
       'A Padma Shri cardiologist who has treated three Presidents of India explains why heart attacks are striking the young, why normal BP and cholesterol don’t guarantee safety, and what to eat, test and avoid.',
