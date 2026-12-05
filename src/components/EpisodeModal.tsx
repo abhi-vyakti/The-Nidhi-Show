@@ -1,0 +1,236 @@
+import { AnimatePresence, motion } from 'framer-motion'
+import { Check, Clock, ExternalLink, Link2, ListOrdered, Play, Sparkles, X } from 'lucide-react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
+import { brand, embedUrl, platformUrl, watchUrl, type Episode } from '../data/showData'
+import { copyText } from '../lib/scroll'
+import { SpotifyIcon, YouTubeIcon } from './PlatformIcons'
+
+type Props = {
+  episode: Episode | null
+  initialSeconds?: number
+  onClose: () => void
+}
+
+export function EpisodeModal({ episode, initialSeconds = 0, onClose }: Props) {
+  return (
+    <AnimatePresence>
+      {episode && <ModalBody key={episode.id} episode={episode} initialSeconds={initialSeconds} onClose={onClose} />}
+    </AnimatePresence>
+  )
+}
+
+export function useModalBehaviour(onClose: () => void, focusRef: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    const previouslyFocused = document.activeElement as HTMLElement | null
+    focusRef.current?.focus({ preventScroll: true })
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+      previouslyFocused?.focus?.({ preventScroll: true })
+    }
+  }, [onClose, focusRef])
+}
+
+function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; initialSeconds: number; onClose: () => void }) {
+  const [start, setStart] = useState(initialSeconds)
+  const [seekCount, setSeekCount] = useState(0)
+  const [copied, setCopied] = useState(false)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+
+  useModalBehaviour(onClose, closeRef)
+
+  useEffect(() => {
+    if (!copied) return
+    const t = setTimeout(() => setCopied(false), 2200)
+    return () => clearTimeout(t)
+  }, [copied])
+
+  const seek = (seconds: number) => {
+    setStart(seconds)
+    setSeekCount((n) => n + 1)
+    // On stacked (mobile) layout, bring the player back into view.
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
+  const share = async () => {
+    const ok = await copyText(watchUrl(e.id))
+    setCopied(ok)
+  }
+
+  const activeChapter = [...e.chapters].reverse().find((c) => start >= c.seconds)
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-[100] flex items-stretch justify-center sm:items-center sm:p-6 lg:p-10"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="episode-modal-title"
+    >
+      <div className="absolute inset-0 bg-black/85 backdrop-blur-sm" onClick={onClose} aria-hidden />
+
+      <motion.div
+        ref={scrollRef}
+        initial={{ opacity: 0, y: 40, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 30, scale: 0.98 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        className="relative h-full w-full max-w-6xl overflow-y-auto overscroll-contain bg-charcoal shadow-2xl ring-1 ring-white/10 sm:h-auto sm:max-h-full sm:rounded-3xl"
+      >
+        {/* Sticky header */}
+        <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-white/10 bg-charcoal/90 px-4 py-3 backdrop-blur-md sm:px-6">
+          <span className="hidden shrink-0 rounded-full bg-crimson/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-crimson-hover sm:inline">
+            {e.type === 'podcast' ? 'The Nidhi Show' : brand.explainerName}
+          </span>
+          <p className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{e.title}</p>
+          <button
+            type="button"
+            onClick={share}
+            className="hidden shrink-0 items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-gold hover:text-gold sm:inline-flex"
+          >
+            {copied ? <Check className="size-3.5 text-emerald-400" /> : <Link2 className="size-3.5" />}
+            {copied ? 'Link Copied!' : 'Share Episode'}
+          </button>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close episode"
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-white/5 text-ink transition hover:bg-crimson"
+          >
+            <X className="size-5" />
+          </button>
+        </div>
+
+        <div className="grid gap-0 lg:grid-cols-[1.45fr_1fr]">
+          {/* Player + summary */}
+          <div className="min-w-0 border-white/10 lg:border-r">
+            <div className="relative aspect-video w-full bg-black">
+              <iframe
+                key={`${e.id}-${start}-${seekCount}`}
+                src={embedUrl(e.id, start)}
+                title={e.title}
+                className="absolute inset-0 size-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            </div>
+            <div className="p-5 sm:p-7">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider">
+                <span className="rounded-full border border-gold/40 px-2.5 py-1 text-gold">{e.category}</span>
+                <span className="inline-flex items-center gap-1 text-muted">
+                  <Clock className="size-3.5" /> {e.duration}
+                </span>
+                {e.views && <span className="text-muted">• {e.views}</span>}
+              </div>
+              <h2 id="episode-modal-title" className="mt-4 font-serif text-2xl font-bold leading-tight text-ink sm:text-3xl">
+                {e.title}
+              </h2>
+              <p className="mt-2 text-sm text-gold/90">{e.guest ? `with ${e.guest}` : `${brand.explainerName} with ${brand.host}`}</p>
+              <p className="mt-4 text-base leading-relaxed text-muted">{e.summary}</p>
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                <a
+                  href={watchUrl(e.id, start)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-crimson px-5 py-3 text-sm font-semibold text-white transition hover:bg-crimson-hover"
+                >
+                  <YouTubeIcon className="size-4" /> Watch on YouTube <ExternalLink className="size-3.5 opacity-70" />
+                </a>
+                <a
+                  href={platformUrl('spotify')}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-ink transition hover:border-[#1DB954] hover:text-[#1DB954]"
+                >
+                  <SpotifyIcon className="size-4" /> Listen on Spotify
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Show notes */}
+          <aside className="min-w-0 border-t border-white/10 p-5 sm:p-7 lg:border-t-0">
+            <h3 className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-gold">
+              <Sparkles className="size-3.5" /> Key Takeaways
+            </h3>
+            <ul className="mt-4 space-y-3">
+              {e.keyTakeaways.map((t, i) => (
+                <li key={i} className="flex gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3.5 text-sm leading-relaxed text-ink/90">
+                  <span className="font-serif text-lg font-bold leading-none text-crimson">{i + 1}</span>
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+
+            <h3 className="mt-8 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-gold">
+              <ListOrdered className="size-3.5" /> Chapters
+            </h3>
+            <p className="mt-1 text-xs text-muted">Tap a timestamp to jump the player straight there.</p>
+            <ol className="mt-4 space-y-1.5">
+              {e.chapters.map((c) => {
+                const active = activeChapter?.seconds === c.seconds
+                return (
+                  <li key={c.seconds}>
+                    <button
+                      type="button"
+                      onClick={() => seek(c.seconds)}
+                      aria-current={active ? 'true' : undefined}
+                      className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
+                        active ? 'bg-crimson/15 ring-1 ring-crimson/40' : 'hover:bg-white/5'
+                      }`}
+                    >
+                      <span
+                        className={`shrink-0 rounded-md px-2 py-1 font-mono text-xs font-semibold ${
+                          active ? 'bg-crimson text-white' : 'bg-white/5 text-gold'
+                        }`}
+                      >
+                        {c.time}
+                      </span>
+                      <span className="min-w-0 flex-1 text-sm text-ink/90">{c.label}</span>
+                      <Play className={`size-3.5 shrink-0 transition ${active ? 'fill-crimson text-crimson' : 'text-white/30 group-hover:text-ink'}`} />
+                    </button>
+                  </li>
+                )
+              })}
+            </ol>
+
+            <div className="mt-8 rounded-2xl border border-white/10 bg-obsidian/60 p-4">
+              <p className="text-sm font-semibold text-ink">Know someone who needs this conversation?</p>
+              <button
+                type="button"
+                onClick={share}
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/15 px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-gold hover:text-gold"
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={copied ? 'copied' : 'share'}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    className="inline-flex items-center gap-2"
+                  >
+                    {copied ? <Check className="size-4 text-emerald-400" /> : <Link2 className="size-4" />}
+                    {copied ? 'Link Copied!' : 'Share Episode'}
+                  </motion.span>
+                </AnimatePresence>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </motion.div>
+    </motion.div>
+  )
+}
