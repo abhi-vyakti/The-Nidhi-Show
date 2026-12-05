@@ -295,7 +295,7 @@ function EpisodeCard({
             eager={eager}
             className="transition duration-500 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
           />
-          <span className="liquid-glass absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white [--lg-base:var(--color-crimson)] [--lg-dim:82%]">
+          <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-crimson px-2.5 py-1 text-[11px] font-semibold text-white transition group-hover:bg-crimson-hover">
             <Play className="size-3 fill-white" /> Play
           </span>
           <span className="liquid-glass absolute bottom-2.5 right-2.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white [--lg-dim:62%]">
