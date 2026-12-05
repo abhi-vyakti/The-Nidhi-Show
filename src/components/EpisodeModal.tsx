@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Bell, Check, Clock, ExternalLink, Link2, ListOrdered, Play, Sparkles, X } from 'lucide-react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import { brand, embedUrl, getPlatform, watchUrl, type Episode } from '../data/showData'
+import { brand, embedUrl, getPlatform, watchUrl, type Episode, youtubeSubscribeUrl } from '../data/showData'
 import { copyText } from '../lib/scroll'
 import { SpotifyIcon, YouTubeIcon } from './PlatformIcons'
 
@@ -131,7 +131,6 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
   }
 
   const spotify = getPlatform('spotify')
-  const youtube = getPlatform('youtube')
   const activeChapter = [...e.chapters].reverse().find((c) => start >= c.seconds)
 
   return (
@@ -253,7 +252,7 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
                   </a>
                 ) : (
                   <a
-                    href={`${youtube.url}?sub_confirmation=1`}
+                    href={youtubeSubscribeUrl}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 px-5 text-sm font-semibold text-ink transition hover:border-gold hover:text-gold"

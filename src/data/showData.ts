@@ -63,6 +63,13 @@ export const embedUrl = (id: string, seconds = 0) =>
   `https://www.youtube.com/embed/${id}?autoplay=1&start=${seconds}&rel=0`
 
 // ── Brand & contact ──────────────────────────────────────────────────────────
+/**
+ * "Subscribe on YouTube" link. Opens her channel with YouTube's own "Confirm channel subscription"
+ * box, so a signed-in viewer subscribes in one tap. YouTube never lets a site subscribe someone
+ * without that tap. Built on the channel ID, so it survives a change of @handle.
+ */
+export const youtubeSubscribeUrl = 'https://www.youtube.com/channel/UCrmCyT6TRdHycw8-TgkeY_Q?sub_confirmation=1'
+
 export const brand = {
   showName: 'The Nidhi Show',
   wordmark: 'THE NIDHI SHOW',
