@@ -11,7 +11,7 @@ export function About() {
             <SectionEyebrow>About Nidhi</SectionEyebrow>
             <blockquote className="mt-6 border-l-2 border-crimson pl-5">
               <p className="font-serif text-4xl font-bold leading-[1.1] text-ink sm:text-5xl">{about.pullQuote}</p>
-              <p lang="hi" className="mt-3 font-deva text-lg text-gold/80">
+              <p lang="hi" className="mt-3 font-deva-display text-xl leading-snug text-gold/85 sm:text-2xl">
                 {about.pullQuoteHindi}
               </p>
               <cite className="mt-3 block text-sm not-italic text-muted">From Nidhi’s Instagram and Facebook bio</cite>

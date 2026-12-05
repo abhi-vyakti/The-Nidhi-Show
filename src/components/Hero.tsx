@@ -1,15 +1,15 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, Mail, Play } from 'lucide-react'
-import { activePlatforms, brand, findEpisode, hero, images, platformStats } from '../data/showData'
+import { ArrowRight, Play } from 'lucide-react'
+import { activePlatforms, findEpisode, hero, images, platformStats, totalFollowers } from '../data/showData'
 import { PlatformIcon } from './PlatformIcons'
+
+// One icon per network: the Facebook page stands in for both Facebook accounts here.
+const heroChannels = activePlatforms.filter((p) => p.key !== 'facebook-profile')
 
 type Props = {
   onWatchFeatured: () => void
   onSponsor: () => void
 }
-
-const pill =
-  'inline-flex min-h-11 items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 text-xs font-medium text-muted transition hover:border-white/25 hover:text-ink'
 
 /**
  * Everything above the fold renders at full opacity on first paint — no staggered
@@ -29,7 +29,7 @@ export function Hero({ onWatchFeatured, onSponsor }: Props) {
             <span className="mt-1 block text-gold">{hero.headlineB}</span>
           </h1>
 
-          <p lang="hi" className="mt-4 font-deva text-lg text-gold/80 sm:text-xl">
+          <p lang="hi" className="mt-4 font-deva-display text-2xl leading-snug text-gold/90 sm:text-[1.7rem]">
             {hero.hindiTagline}
           </p>
 
@@ -56,23 +56,29 @@ export function Hero({ onWatchFeatured, onSponsor }: Props) {
             </button>
           </div>
 
-          <ul className="mt-6 flex flex-wrap gap-2" aria-label="Official channels">
-            {activePlatforms.map((p) => (
-              <li key={p.key}>
-                <a href={p.url} target="_blank" rel="noreferrer" className={pill}>
-                  <PlatformIcon platform={p.key} className="size-3.5" />
-                  {p.label}
-                  {platformStats[p.key] && <span className="font-semibold text-ink/80">· {platformStats[p.key]}</span>}
-                </a>
-              </li>
-            ))}
-            <li>
-              <a href={`mailto:${brand.email}`} className={pill}>
-                <Mail className="size-3.5" />
-                {brand.email}
-              </a>
-            </li>
-          </ul>
+          {/* One quiet line instead of a wall of pills: total reach + one icon per network.
+              Per-account numbers live in the brand section; the email lives in nav, footer and contact. */}
+          <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="text-sm text-muted">
+              <span className="font-semibold text-ink">{totalFollowers}</span> people follow Nidhi on
+            </p>
+            <ul className="-ml-2 flex items-center" aria-label="Official channels">
+              {heroChannels.map((p) => (
+                <li key={p.key}>
+                  <a
+                    href={p.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`${p.label}${platformStats[p.key] ? `, ${platformStats[p.key]} followers` : ''}`}
+                    title={`${p.label}${platformStats[p.key] ? ` · ${platformStats[p.key]}` : ''}`}
+                    className="grid size-11 place-items-center rounded-full text-muted transition hover:text-ink"
+                  >
+                    <PlatformIcon platform={p.key} className="size-[18px]" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {/* Portrait */}

@@ -134,7 +134,7 @@ export const hero = {
   // run 60–110 minutes (audited Dec 2026), so "an hour" is the honest, conservative claim.
   headlineA: 'TV news gave them 30 seconds.',
   headlineB: 'Nidhi gives them an hour.',
-  hindiTagline: 'ख़बर के पीछे का इंसान',
+  hindiTagline: 'पूरी बात, इत्मीनान से', // "The whole story, without the rush"
   subheadline:
     'For twenty years Nidhi Vasandani anchored the news on TV9 Bharatvarsh, Republic Bharat, ABP News and Zee News. Now she sits down with Shankaracharyas, Bollywood legends, investigators and people you have never heard of, and lets them finish.',
   primaryCta: 'Watch the #1 Episode',
@@ -736,7 +736,7 @@ export const findEpisode = (id: string) => episodes.find((e) => e.id === id)
 export const about = {
   // Nidhi's own line, from her Instagram and Facebook bios.
   pullQuote: 'Human before everything else.',
-  pullQuoteHindi: 'सबसे पहले इंसानियत',
+  pullQuoteHindi: 'इंसान पहले, बाकी सब बाद में',
   // Facts for the "then / now" card, from her verified Facebook profile and the channel.
   then: ['Deputy Editor & anchor, TV9 Bharatvarsh', 'Republic Bharat, ABP News, Zee News', 'India News & NewsX', 'From Bhopal'],
   now: ['The Nidhi Show: 120+ long-form episodes', 'Nidhi Explained: one story, five minutes', '3M+ followers, 137M+ YouTube views', 'Based in Noida'],

@@ -45,7 +45,7 @@ export function BingeTracks({ activeTrack, onSelect }: { activeTrack: TrackId | 
               >
                 <Icon className="size-6 text-gold" aria-hidden />
                 <span className="mt-6 font-serif text-2xl font-bold text-ink">{t.title}</span>
-                <span lang="hi" className="mt-1 font-deva text-sm text-gold/70">
+                <span lang="hi" className="mt-1 font-deva text-base italic text-gold/75">
                   {t.hindi}
                 </span>
                 <span className="mt-3 flex-1 text-sm leading-relaxed text-muted">{t.description}</span>

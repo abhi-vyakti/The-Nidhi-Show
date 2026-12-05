@@ -57,7 +57,7 @@ function BriefingClub() {
       <div className="relative overflow-hidden rounded-3xl border border-crimson/30 bg-gradient-to-br from-[#2a0a10] via-[#150709] to-charcoal p-6 sm:p-10">
         <div className="relative grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-12">
           <div className="min-w-0">
-            <p lang="hi" className="font-deva text-sm text-gold/80">
+            <p lang="hi" className="font-deva-display text-lg text-gold/85">
               {newsletter.hindi}
             </p>
             <h2 className="mt-2 font-serif text-3xl font-bold leading-tight text-ink sm:text-4xl">{newsletter.title}</h2>

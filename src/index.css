@@ -9,9 +9,10 @@
   --color-gold: #d4af37;
   --color-ink: #f8fafc;
   --color-muted: #a1a1aa;
-  --font-serif: "Playfair Display", "Noto Serif Devanagari", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "Noto Serif Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-deva: "Noto Serif Devanagari", "Nirmala UI", "Mangal", serif;
+  --font-serif: "Playfair Display", "Tiro Devanagari Hindi", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Tiro Devanagari Hindi", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-deva: "Tiro Devanagari Hindi", "Nirmala UI", "Mangal", serif;
+  --font-deva-display: "Rozha One", "Tiro Devanagari Hindi", "Nirmala UI", serif;
 }
 
 @layer base {
