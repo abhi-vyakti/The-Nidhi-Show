@@ -10,8 +10,8 @@ export function SuccessCheck({ size = 72 }: { size?: number }) {
         fill="rgba(16,185,129,0.12)"
         stroke="#10b981"
         strokeWidth="3"
-        variants={{ hidden: { pathLength: 0, opacity: 0 }, visible: { pathLength: 1, opacity: 1 } }}
-        transition={{ duration: 0.6, ease: 'easeOut' }}
+        variants={{ hidden: { pathLength: 0.25 }, visible: { pathLength: 1 } }}
+        transition={{ duration: 0.45, ease: 'easeOut' }}
       />
       <motion.path
         d="M22 37.5 L32 47 L51 27"
@@ -21,7 +21,7 @@ export function SuccessCheck({ size = 72 }: { size?: number }) {
         strokeLinecap="round"
         strokeLinejoin="round"
         variants={{ hidden: { pathLength: 0 }, visible: { pathLength: 1 } }}
-        transition={{ duration: 0.45, delay: 0.45, ease: 'easeOut' }}
+        transition={{ duration: 0.45, delay: 0.15, ease: 'easeOut' }}
       />
     </motion.svg>
   )

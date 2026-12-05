@@ -1,7 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Clock, Mail, MapPin, Send } from 'lucide-react'
+import { Check, Clock, Copy, Mail, MapPin, PenLine, Send } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { brand, inquiry, sponsorPackages } from '../data/showData'
+import { brand, FORMSPREE_ENDPOINT, inquiry, sponsorPackages } from '../data/showData'
+import { formatBrief, mailtoLink, postForm } from '../lib/handoff'
+import { copyText } from '../lib/scroll'
 import { Reveal, SectionEyebrow } from './Reveal'
 import { SuccessCheck } from './SuccessCheck'
 
@@ -17,28 +19,44 @@ type Field = {
   half?: boolean
 }
 
-const tabs: { id: InquiryTab; label: string }[] = [
-  { id: 'sponsor', label: 'Brand Sponsorship' },
-  { id: 'guest', label: 'Pitch a Guest' },
-  { id: 'press', label: 'Press & Speaking' },
-]
+type FormConfig = {
+  label: string
+  intro: string
+  /** Button label when there is no backend: the form prepares a brief for hand-off. */
+  prepare: string
+  /** Button label when FORMSPREE_ENDPOINT is configured. */
+  send: string
+  briefTitle: string
+  subject: (v: Record<string, string>) => string
+  fields: Field[]
+}
 
-const forms: Record<InquiryTab, { intro: string; submit: string; fields: Field[] }> = {
+const tabs: InquiryTab[] = ['sponsor', 'guest', 'press']
+
+const forms: Record<InquiryTab, FormConfig> = {
   sponsor: {
+    label: 'Brand Sponsorship',
     intro: 'Tell us about your brand and goals — we’ll reply with the full deck and available slots.',
-    submit: 'Request Sponsorship Deck',
+    prepare: 'Prepare Sponsorship Brief',
+    send: 'Send Sponsorship Brief',
+    briefTitle: 'Brand Sponsorship Brief — The Nidhi Show',
+    subject: (v) => `Sponsorship Brief — ${v.company || 'New brand'}`,
     fields: [
       { name: 'name', label: 'Your name', type: 'text', required: true, half: true, placeholder: 'e.g. Aarav Mehta' },
       { name: 'company', label: 'Brand / Company', type: 'text', required: true, half: true, placeholder: 'e.g. Apollo Diagnostics / Agency' },
       { name: 'email', label: 'Work email', type: 'email', required: true, half: true, placeholder: 'name@company.com' },
       { name: 'budget', label: 'Campaign budget', type: 'select', required: true, half: true, options: inquiry.budgets },
-      { name: 'package', label: 'Package of interest', type: 'select', options: [...sponsorPackages.map((p) => p.title), 'Custom / Not sure'] },
+      { name: 'package', label: 'Package of interest', type: 'select', options: [...sponsorPackages.map((p) => `${p.title} (${p.budget})`), 'Custom / Not sure'] },
       { name: 'message', label: 'Campaign goals', type: 'textarea', required: true, placeholder: 'Launch timing, target audience, KPIs…' },
     ],
   },
   guest: {
+    label: 'Pitch a Guest',
     intro: 'We look for lived experience, expertise and a story India hasn’t heard yet.',
-    submit: 'Submit Guest Pitch',
+    prepare: 'Prepare Guest Pitch',
+    send: 'Send Guest Pitch',
+    briefTitle: 'Guest Pitch — The Nidhi Show',
+    subject: (v) => `Guest Pitch — ${v.guest || 'Proposed guest'}`,
     fields: [
       { name: 'name', label: 'Your name', type: 'text', required: true, half: true, placeholder: 'e.g. Priya Sharma' },
       { name: 'email', label: 'Email', type: 'email', required: true, half: true, placeholder: 'name@example.com' },
@@ -48,8 +66,12 @@ const forms: Record<InquiryTab, { intro: string; submit: string; fields: Field[]
     ],
   },
   press: {
+    label: 'Press & Speaking',
     intro: 'Keynotes, panel moderation, event anchoring and media interviews.',
-    submit: 'Send Request',
+    prepare: 'Prepare Request',
+    send: 'Send Request',
+    briefTitle: 'Press & Speaking Request — Nidhi Vasandani',
+    subject: (v) => `Press / Speaking Request — ${v.org || 'New request'}`,
     fields: [
       { name: 'name', label: 'Your name', type: 'text', required: true, half: true, placeholder: 'e.g. Rohan Kapoor' },
       { name: 'org', label: 'Organisation / Publication', type: 'text', required: true, half: true, placeholder: 'e.g. IIM Lucknow / Dainik Jagran' },
@@ -64,15 +86,19 @@ const forms: Record<InquiryTab, { intro: string; submit: string; fields: Field[]
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 const inputCls =
-  'w-full min-w-0 rounded-xl border bg-obsidian/70 px-4 py-3 text-base text-ink placeholder:text-white/30 transition focus:outline-none sm:text-sm'
+  'min-h-12 w-full min-w-0 rounded-xl border bg-obsidian/70 px-4 py-3 text-base text-ink placeholder:text-white/30 transition focus:outline-none sm:text-sm'
+
+type Status = 'idle' | 'sending' | 'sent' | 'brief'
 
 export function Inquiry({ tab, onTab }: { tab: InquiryTab; onTab: (t: InquiryTab) => void }) {
   const [values, setValues] = useState<Record<InquiryTab, Record<string, string>>>({ sponsor: {}, guest: {}, press: {} })
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [sent, setSent] = useState<Record<InquiryTab, boolean>>({ sponsor: false, guest: false, press: false })
+  const [status, setStatus] = useState<Record<InquiryTab, Status>>({ sponsor: 'idle', guest: 'idle', press: 'idle' })
+  const [copied, setCopied] = useState(false)
 
   const form = forms[tab]
   const v = values[tab]
+  const hasBackend = Boolean(FORMSPREE_ENDPOINT)
 
   const set = (name: string, value: string) => {
     setValues((prev) => ({ ...prev, [tab]: { ...prev[tab], [name]: value } }))
@@ -91,7 +117,13 @@ export function Inquiry({ tab, onTab }: { tab: InquiryTab; onTab: (t: InquiryTab
     return errs
   }
 
-  const submit = (e: FormEvent) => {
+  const brief = formatBrief(
+    form.briefTitle,
+    form.fields.map((f) => [f.label.replace(' (optional)', ''), v[f.name] ?? '']),
+  )
+  const mailHref = mailtoLink(form.subject(v), brief)
+
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     const errs = validate()
     setErrors(errs)
@@ -100,18 +132,31 @@ export function Inquiry({ tab, onTab }: { tab: InquiryTab; onTab: (t: InquiryTab
       if (first) document.getElementById(`inq-${tab}-${first.name}`)?.focus()
       return
     }
-    // REPLACE: connect to Formspree / Web3Forms / your CRM endpoint here.
-    setSent((s) => ({ ...s, [tab]: true }))
+    setCopied(false)
+    if (hasBackend) {
+      setStatus((s) => ({ ...s, [tab]: 'sending' }))
+      const ok = await postForm(FORMSPREE_ENDPOINT, { _subject: form.subject(v), type: form.label, ...v })
+      // If delivery fails, never dead-end: fall through to the email/copy hand-off.
+      setStatus((s) => ({ ...s, [tab]: ok ? 'sent' : 'brief' }))
+    } else {
+      setStatus((s) => ({ ...s, [tab]: 'brief' }))
+    }
   }
+
+  const copyBrief = async () => setCopied(await copyText(brief))
 
   const reset = () => {
     setValues((prev) => ({ ...prev, [tab]: {} }))
-    setSent((s) => ({ ...s, [tab]: false }))
+    setStatus((s) => ({ ...s, [tab]: 'idle' }))
     setErrors({})
+    setCopied(false)
   }
+  const edit = () => setStatus((s) => ({ ...s, [tab]: 'idle' }))
+
+  const current = status[tab]
 
   return (
-    <section id="inquiry" className="relative scroll-mt-20 overflow-hidden border-t border-white/10 py-20 sm:scroll-mt-24 sm:py-28">
+    <section id="inquiry" className="relative scroll-mt-20 overflow-hidden border-t border-white/10 py-14 sm:scroll-mt-24 sm:py-20">
       <div aria-hidden className="pointer-events-none absolute left-1/3 top-10 size-[420px] rounded-full bg-gold/5 blur-[130px]" />
       <div className="relative mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <Reveal className="min-w-0">
@@ -142,36 +187,37 @@ export function Inquiry({ tab, onTab }: { tab: InquiryTab; onTab: (t: InquiryTab
                 <span className="block text-sm text-muted">{inquiry.responsePromise}</span>
               </span>
             </li>
-            <li className="flex gap-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/10 bg-charcoal text-gold">
-                <Mail className="size-5" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold text-ink">Business email</span>
-                <a href={`mailto:${brand.email}`} className="block break-all text-sm text-gold underline-offset-4 hover:underline">
-                  {brand.email}
-                </a>
-              </span>
+            <li>
+              <a href={`mailto:${brand.email}`} className="group flex min-h-11 gap-4">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/10 bg-charcoal text-gold transition group-hover:border-gold/50">
+                  <Mail className="size-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-ink">Business email</span>
+                  <span className="block break-all text-sm text-gold underline-offset-4 group-hover:underline">{brand.email}</span>
+                </span>
+              </a>
             </li>
           </ul>
         </Reveal>
 
-        <Reveal delay={0.1} className="min-w-0">
+        <Reveal delay={0.05} className="min-w-0">
           <div className="rounded-3xl border border-white/10 bg-charcoal p-4 sm:p-8">
             <div role="tablist" aria-label="Inquiry type" className="grid grid-cols-3 gap-1 rounded-2xl bg-obsidian/70 p-1">
-              {tabs.map((t) => {
-                const active = tab === t.id
+              {tabs.map((id) => {
+                const active = tab === id
                 return (
                   <button
-                    key={t.id}
+                    key={id}
                     role="tab"
                     type="button"
                     aria-selected={active}
                     onClick={() => {
-                      onTab(t.id)
+                      onTab(id)
                       setErrors({})
+                      setCopied(false)
                     }}
-                    className={`relative z-10 rounded-xl px-2 py-2.5 text-[11px] font-semibold leading-tight transition-colors sm:text-sm ${
+                    className={`relative z-10 inline-flex min-h-11 items-center justify-center rounded-xl px-2 py-1.5 text-center text-[11px] font-semibold leading-tight transition-colors sm:text-sm ${
                       active ? 'text-white' : 'text-muted hover:text-ink'
                     }`}
                   >
@@ -182,46 +228,85 @@ export function Inquiry({ tab, onTab }: { tab: InquiryTab; onTab: (t: InquiryTab
                         transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                       />
                     )}
-                    {t.label}
+                    {forms[id].label}
                   </button>
                 )
               })}
             </div>
 
             <AnimatePresence mode="wait" initial={false}>
-              {sent[tab] ? (
-                <motion.div
-                  key={`${tab}-sent`}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  className="flex flex-col items-center px-2 py-14 text-center"
-                  role="status"
-                >
+              {current === 'sent' ? (
+                <motion.div key={`${tab}-sent`} exit={{ opacity: 0 }} className="flex flex-col items-center px-2 py-12 text-center" role="status">
                   <SuccessCheck />
-                  <h3 className="mt-6 font-serif text-2xl font-bold text-ink">Thank you — your details look great.</h3>
-                  <p className="mt-2 max-w-sm text-sm text-muted">
-                    This site is in preview, so the form doesn’t deliver messages yet. To reach the team today, email{' '}
-                    <a href={`mailto:${brand.email}`} className="text-gold hover:underline">
-                      {brand.email}
-                    </a>
-                    .
-                  </p>
+                  <h3 className="mt-6 font-serif text-2xl font-bold text-ink">Thank you — your brief is with the team.</h3>
+                  <p className="mt-2 max-w-sm text-sm text-ink/80">Expect a reply within 24 hours at {v.email}.</p>
                   <button
                     type="button"
                     onClick={reset}
-                    className="mt-6 rounded-full border border-white/15 px-5 py-2.5 text-sm font-semibold text-ink hover:border-gold hover:text-gold"
+                    className="mt-6 inline-flex min-h-11 items-center rounded-full border border-white/15 px-5 text-sm font-semibold text-ink hover:border-gold hover:text-gold"
                   >
                     Send another message
                   </button>
                 </motion.div>
+              ) : current === 'brief' ? (
+                <motion.div key={`${tab}-brief`} exit={{ opacity: 0 }} className="px-1 py-8 sm:px-2" role="status">
+                  <div className="flex items-center gap-4">
+                    <SuccessCheck size={56} />
+                    <div className="min-w-0">
+                      <h3 className="font-serif text-2xl font-bold text-ink">Your brief is ready.</h3>
+                      <p className="mt-1 text-sm text-ink/80">Send it straight to {brand.email} in one tap — every detail is already filled in.</p>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                    <a
+                      href={mailHref}
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-crimson px-5 text-sm font-semibold text-white shadow-[0_12px_40px_-12px_rgba(200,16,46,0.9)] transition hover:bg-crimson-hover"
+                    >
+                      <Mail className="size-4" /> Send Brief via Email App
+                    </a>
+                    <button
+                      type="button"
+                      onClick={copyBrief}
+                      aria-live="polite"
+                      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full border px-5 text-sm font-semibold transition ${
+                        copied ? 'border-emerald-500/50 text-emerald-300' : 'border-white/15 text-ink hover:border-gold hover:text-gold'
+                      }`}
+                    >
+                      {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+                      {copied ? 'Brief Copied!' : 'Copy Formatted Brief'}
+                    </button>
+                  </div>
+                  <p className="mt-3 text-xs text-white/50">Copied briefs paste cleanly into WhatsApp, LinkedIn or any email.</p>
+
+                  <pre className="mt-5 max-h-56 overflow-auto whitespace-pre-wrap rounded-2xl border border-white/10 bg-obsidian/70 p-4 font-sans text-xs leading-relaxed text-ink/80">
+                    {brief}
+                  </pre>
+
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={edit}
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-muted hover:text-ink"
+                    >
+                      <PenLine className="size-4" /> Edit details
+                    </button>
+                    <button
+                      type="button"
+                      onClick={reset}
+                      className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-muted hover:text-ink"
+                    >
+                      Start a new brief
+                    </button>
+                  </div>
+                </motion.div>
               ) : (
                 <motion.form
                   key={tab}
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 1, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.25 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
                   onSubmit={submit}
                   noValidate
                   className="mt-6"
@@ -232,6 +317,12 @@ export function Inquiry({ tab, onTab }: { tab: InquiryTab; onTab: (t: InquiryTab
                       const id = `inq-${tab}-${f.name}`
                       const err = errors[f.name]
                       const border = err ? 'border-crimson-hover focus:border-crimson-hover' : 'border-white/10 focus:border-gold/60'
+                      const common = {
+                        id,
+                        value: v[f.name] ?? '',
+                        'aria-invalid': !!err,
+                        'aria-describedby': err ? `${id}-err` : undefined,
+                      }
                       return (
                         <div key={f.name} className={`min-w-0 ${f.half ? '' : 'sm:col-span-2'}`}>
                           <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-ink/80">
@@ -240,11 +331,8 @@ export function Inquiry({ tab, onTab }: { tab: InquiryTab; onTab: (t: InquiryTab
                           </label>
                           {f.type === 'select' ? (
                             <select
-                              id={id}
-                              value={v[f.name] ?? ''}
+                              {...common}
                               onChange={(e) => set(f.name, e.target.value)}
-                              aria-invalid={!!err}
-                              aria-describedby={err ? `${id}-err` : undefined}
                               className={`${inputCls} ${border} appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")] bg-[position:right_1rem_center] bg-no-repeat pr-10 ${
                                 v[f.name] ? '' : 'text-white/40'
                               }`}
@@ -260,25 +348,19 @@ export function Inquiry({ tab, onTab }: { tab: InquiryTab; onTab: (t: InquiryTab
                             </select>
                           ) : f.type === 'textarea' ? (
                             <textarea
-                              id={id}
+                              {...common}
                               rows={4}
-                              value={v[f.name] ?? ''}
                               onChange={(e) => set(f.name, e.target.value)}
                               placeholder={f.placeholder}
-                              aria-invalid={!!err}
-                              aria-describedby={err ? `${id}-err` : undefined}
                               className={`${inputCls} ${border} resize-y`}
                             />
                           ) : (
                             <input
-                              id={id}
+                              {...common}
                               type={f.type}
-                              value={v[f.name] ?? ''}
                               onChange={(e) => set(f.name, e.target.value)}
                               placeholder={f.placeholder}
                               autoComplete={f.type === 'email' ? 'email' : f.name === 'name' ? 'name' : undefined}
-                              aria-invalid={!!err}
-                              aria-describedby={err ? `${id}-err` : undefined}
                               className={`${inputCls} ${border} [color-scheme:dark]`}
                             />
                           )}
@@ -293,17 +375,16 @@ export function Inquiry({ tab, onTab }: { tab: InquiryTab; onTab: (t: InquiryTab
                   </div>
                   <button
                     type="submit"
-                    className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-crimson px-6 py-4 text-base font-semibold text-white shadow-[0_12px_40px_-12px_rgba(200,16,46,0.9)] transition hover:bg-crimson-hover sm:w-auto sm:text-sm"
+                    disabled={current === 'sending'}
+                    className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-crimson px-6 text-base font-semibold text-white shadow-[0_12px_40px_-12px_rgba(200,16,46,0.9)] transition hover:bg-crimson-hover disabled:opacity-70 sm:w-auto sm:text-sm"
                   >
-                    {form.submit} <Send className="size-4" />
+                    {current === 'sending' ? 'Sending…' : hasBackend ? form.send : form.prepare} <Send className="size-4" />
                   </button>
-                  <p className="mt-4 text-xs leading-relaxed text-white/45">
-                    Preview mode: this form isn’t connected to an inbox yet. For a guaranteed reply, email{' '}
-                    <a href={`mailto:${brand.email}`} className="font-semibold text-gold underline-offset-4 hover:underline">
-                      {brand.email}
-                    </a>{' '}
-                    directly.
-                  </p>
+                  {!hasBackend && (
+                    <p className="mt-3 text-xs text-white/50">
+                      Next step: send your brief to {brand.email} with your email app, or copy it for WhatsApp / LinkedIn.
+                    </p>
+                  )}
                 </motion.form>
               )}
             </AnimatePresence>

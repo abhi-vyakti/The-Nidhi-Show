@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Sparkles, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useState } from 'react'
 import { brand } from '../data/showData'
 
@@ -10,21 +10,18 @@ export function PreviewBar() {
       {open && (
         <motion.div
           key="preview-bar"
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: 'auto', opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.3 }}
-          className="relative z-[60] overflow-hidden border-b border-gold/40 bg-gradient-to-r from-[#1a1508] via-obsidian to-[#1a1508]"
+          transition={{ duration: 0.25 }}
+          className="relative z-[60] overflow-hidden border-b border-white/10 bg-obsidian/90 print:hidden"
         >
-          <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2 sm:px-6">
-            <Sparkles className="size-3.5 shrink-0 text-gold" aria-hidden />
-            <p className="min-w-0 flex-1 text-[11px] font-medium leading-snug tracking-wide text-gold/90 sm:text-xs">
-              {brand.previewBar}
-            </p>
+          <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-1.5 sm:px-6">
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-gold/70" />
+            <p className="min-w-0 flex-1 text-[11px] leading-snug tracking-wide text-muted sm:truncate">{brand.previewBar}</p>
+            {/* 44×44 hit area without making the bar taller (negative margins). */}
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="grid size-7 shrink-0 place-items-center rounded-full text-gold/80 transition hover:bg-gold/10 hover:text-gold"
+              className="-my-3 -mr-3 grid size-11 shrink-0 place-items-center rounded-full text-muted transition hover:bg-white/5 hover:text-ink"
               aria-label="Dismiss preview notice"
             >
               <X className="size-4" />

@@ -1,4 +1,4 @@
-import type { Platform, PlatformKey } from '../data/showData'
+import type { PlatformKey } from '../data/showData'
 
 type IconProps = { className?: string }
 
@@ -62,34 +62,3 @@ export function PlatformIcon({ platform, className }: { platform: PlatformKey; c
   }
 }
 
-/**
- * A platform pill. Verified channels are real links; unverified ones render as a
- * non-interactive "Coming Soon" pill so we never send people to a generic homepage.
- */
-export function PlatformPill({ platform, className = '' }: { platform: Platform; className?: string }) {
-  const base = `inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium ${className}`
-  if (platform.verified) {
-    return (
-      <a
-        href={platform.url}
-        target="_blank"
-        rel="noreferrer"
-        className={`${base} border-white/10 bg-white/[0.03] text-muted transition hover:border-white/25 hover:text-ink`}
-      >
-        <PlatformIcon platform={platform.key} className="size-3.5" />
-        {platform.label}
-      </a>
-    )
-  }
-  return (
-    <span
-      aria-disabled="true"
-      title={`${platform.label} — coming soon`}
-      className={`${base} cursor-default border-dashed border-white/10 text-white/35`}
-    >
-      <PlatformIcon platform={platform.key} className="size-3.5" />
-      {platform.label}
-      <span className="rounded-full bg-white/5 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wider text-white/40">Coming Soon</span>
-    </span>
-  )
-}

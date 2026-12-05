@@ -5,7 +5,7 @@ export function Reveal({
   children,
   delay = 0,
   className,
-  y = 18,
+  y = 12,
 }: {
   children: ReactNode
   delay?: number
@@ -15,12 +15,12 @@ export function Reveal({
   return (
     <motion.div
       className={className}
-      // Content is never fully hidden: it starts half-faded and the observer fires
-      // 200px *before* entering the viewport, so anchor/programmatic jumps (and
-      // fast mobile flicks) always land on fully revealed sections.
-      initial={{ opacity: 0.5, y }}
+      // Content is always fully opaque — only a subtle slide-up plays, and the observer
+      // fires 250px before the element enters the viewport, so anchor jumps never land
+      // on hidden or half-faded sections.
+      initial={{ opacity: 1, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0, margin: '200px 0px 200px 0px' }}
+      viewport={{ once: true, amount: 0, margin: '250px 0px 250px 0px' }}
       transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}

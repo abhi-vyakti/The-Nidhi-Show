@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, Clock, ExternalLink, Headphones, Link2, ListOrdered, Play, Sparkles, X } from 'lucide-react'
+import { Bell, Check, Clock, ExternalLink, Link2, ListOrdered, Play, Sparkles, X } from 'lucide-react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { brand, embedUrl, getPlatform, watchUrl, type Episode } from '../data/showData'
 import { copyText } from '../lib/scroll'
 import { SpotifyIcon, YouTubeIcon } from './PlatformIcons'
@@ -12,29 +13,82 @@ type Props = {
 }
 
 export function EpisodeModal({ episode, initialSeconds = 0, onClose }: Props) {
-  return (
+  return createPortal(
     <AnimatePresence>
       {episode && <ModalBody key={episode.id} episode={episode} initialSeconds={initialSeconds} onClose={onClose} />}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   )
 }
 
-export function useModalBehaviour(onClose: () => void, focusRef: RefObject<HTMLElement | null>) {
+let openModals = 0
+let savedOverflow = ''
+
+const FOCUSABLE =
+  'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])'
+
+/**
+ * Shared dialog behaviour: scroll lock, Escape to close, initial focus, focus restore,
+ * and a real focus trap. Modals render in a portal on <body>, so while one is open the
+ * whole app root is made `inert` (unfocusable, unclickable, hidden from AT) and Tab /
+ * Shift+Tab cycle strictly through the dialog's own controls.
+ */
+export function useModalBehaviour(
+  onClose: () => void,
+  focusRef: RefObject<HTMLElement | null>,
+  containerRef: RefObject<HTMLElement | null>,
+) {
   useEffect(() => {
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    // Reference-counted so overlapping open/close (e.g. one dialog exiting while another
+    // mounts) never leaves the page scroll-locked or inert.
+    const root = document.getElementById('root')
+    if (openModals++ === 0) {
+      savedOverflow = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+      root?.setAttribute('inert', '')
+    }
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (e.key !== 'Tab') return
+      const box = containerRef.current
+      if (!box) return
+      const items = [...box.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.getClientRects().length > 0)
+      if (!items.length) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      const active = document.activeElement as HTMLElement | null
+      const inside = !!active && box.contains(active)
+      if (e.shiftKey && (active === first || !inside)) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && (active === last || !inside)) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    // Belt and braces: if focus ever lands outside the dialog, pull it back in.
+    const onFocusIn = (e: FocusEvent) => {
+      const box = containerRef.current
+      if (box && e.target instanceof Node && !box.contains(e.target)) focusRef.current?.focus({ preventScroll: true })
     }
     window.addEventListener('keydown', onKey)
+    document.addEventListener('focusin', onFocusIn)
     const previouslyFocused = document.activeElement as HTMLElement | null
     focusRef.current?.focus({ preventScroll: true })
     return () => {
-      document.body.style.overflow = prevOverflow
+      if (--openModals === 0) {
+        document.body.style.overflow = savedOverflow
+        root?.removeAttribute('inert')
+      }
       window.removeEventListener('keydown', onKey)
+      document.removeEventListener('focusin', onFocusIn)
       previouslyFocused?.focus?.({ preventScroll: true })
     }
-  }, [onClose, focusRef])
+  }, [onClose, focusRef, containerRef])
 }
 
 function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; initialSeconds: number; onClose: () => void }) {
@@ -44,7 +98,7 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
   const closeRef = useRef<HTMLButtonElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
 
-  useModalBehaviour(onClose, closeRef)
+  useModalBehaviour(onClose, closeRef, scrollRef)
 
   useEffect(() => {
     if (shareState === 'idle') return
@@ -77,11 +131,12 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
   }
 
   const spotify = getPlatform('spotify')
+  const youtube = getPlatform('youtube')
   const activeChapter = [...e.chapters].reverse().find((c) => start >= c.seconds)
 
   return (
     <motion.div
-      className="fixed inset-0 z-[100] flex items-stretch justify-center sm:items-center sm:p-6 lg:p-10"
+      className="fixed inset-0 z-[100] flex items-stretch justify-center sm:items-center sm:p-6 lg:p-10 print:hidden"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -109,7 +164,7 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
             type="button"
             onClick={share}
             aria-live="polite"
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition sm:min-h-10 ${
               shareState === 'copied'
                 ? 'border-emerald-500/40 text-emerald-300'
                 : shareState === 'failed'
@@ -145,7 +200,7 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
             type="button"
             onClick={onClose}
             aria-label="Close episode"
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-white/5 text-ink transition hover:bg-crimson"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-white/5 text-ink transition hover:bg-crimson sm:size-10"
           >
             <X className="size-5" />
           </button>
@@ -171,7 +226,7 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
                 <span className="inline-flex items-center gap-1 text-muted">
                   <Clock className="size-3.5" /> {e.duration}
                 </span>
-                {e.views && <span className="text-muted">• {e.views}</span>}
+                {e.badge && <span className="text-muted">• {e.badge}</span>}
               </div>
               <h2 id="episode-modal-title" className="mt-4 font-serif text-2xl font-bold leading-tight text-ink sm:text-3xl">
                 {e.title}
@@ -183,7 +238,7 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
                   href={watchUrl(e.id, start)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-crimson px-5 py-3 text-sm font-semibold text-white transition hover:bg-crimson-hover"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-crimson px-5 text-sm font-semibold text-white transition hover:bg-crimson-hover"
                 >
                   <YouTubeIcon className="size-4" /> Watch on YouTube <ExternalLink className="size-3.5 opacity-70" />
                 </a>
@@ -192,17 +247,19 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
                     href={spotify.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-ink transition hover:border-[#1DB954] hover:text-[#1DB954]"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 px-5 text-sm font-semibold text-ink transition hover:border-[#1DB954] hover:text-[#1DB954]"
                   >
                     <SpotifyIcon className="size-4" /> Listen on Spotify
                   </a>
                 ) : (
-                  <span
-                    aria-disabled="true"
-                    className="inline-flex cursor-default items-center justify-center gap-2 rounded-full border border-dashed border-white/10 px-5 py-3 text-sm font-medium text-white/40"
+                  <a
+                    href={`${youtube.url}?sub_confirmation=1`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 px-5 text-sm font-semibold text-ink transition hover:border-gold hover:text-gold"
                   >
-                    <Headphones className="size-4" /> More Audio Platforms Coming Soon
-                  </span>
+                    <Bell className="size-4" /> Subscribe on YouTube
+                  </a>
                 )}
               </div>
             </div>
@@ -235,7 +292,7 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
                       type="button"
                       onClick={() => seek(c.seconds)}
                       aria-current={active ? 'true' : undefined}
-                      className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
+                      className={`group flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${
                         active ? 'bg-crimson/15 ring-1 ring-crimson/40' : 'hover:bg-white/5'
                       }`}
                     >

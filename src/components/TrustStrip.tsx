@@ -5,7 +5,7 @@ import { Marquee } from './Marquee'
 
 export function TrustStrip() {
   const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { once: true, amount: 0, margin: '200px 0px 200px 0px' })
+  const inView = useInView(ref, { once: true, amount: 0, margin: '250px 0px 250px 0px' })
 
   return (
     <section aria-label="Broadcast credentials" className="relative border-y border-white/10 bg-charcoal/40">
@@ -32,7 +32,7 @@ export function TrustStrip() {
           {metrics.map((m, i) => (
             <motion.div
               key={m.label}
-              initial={{ opacity: 0.5, y: 12 }}
+              initial={{ opacity: 1, y: 10 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: i * 0.1 }}
               className={`flex flex-col gap-1.5 px-2 py-8 text-center sm:py-10 ${

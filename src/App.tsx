@@ -7,7 +7,8 @@ import { EpisodeModal } from './components/EpisodeModal'
 import { Footer } from './components/Footer'
 import { Hero } from './components/Hero'
 import { Inquiry, type InquiryTab } from './components/Inquiry'
-import { MediaKit, MediaKitModal } from './components/MediaKit'
+import { MediaKit, MediaKitModal, PrintableMediaKit } from './components/MediaKit'
+import { BackToTop } from './components/BackToTop'
 import { Navbar } from './components/Navbar'
 import { PreviewBar } from './components/PreviewBar'
 import { TrustStrip } from './components/TrustStrip'
@@ -51,8 +52,10 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      {/* Screen UI — hidden when printing, so "Download 1-Page PDF" prints only the kit. */}
+      <div className="print:hidden">
       <PreviewBar />
-      <Navbar onNav={handleNav} onPartner={() => goToInquiry('sponsor')} />
+      <Navbar onNav={handleNav} onPartner={() => goToInquiry('sponsor')} hubTab={hubTab} trackActive={track !== null} />
       <main>
         <Hero onWatchFeatured={() => openEpisode(findEpisode(hero.featuredEpisodeId)!)} onSponsor={() => goToInquiry('sponsor')} />
         <TrustStrip />
@@ -63,6 +66,9 @@ export default function App() {
         <Inquiry tab={inquiryTab} onTab={setInquiryTab} />
       </main>
       <Footer onNav={handleNav} />
+      <BackToTop />
+      </div>
+      <PrintableMediaKit />
 
       <EpisodeModal episode={active?.episode ?? null} initialSeconds={active?.start} onClose={closeEpisode} />
       <MediaKitModal

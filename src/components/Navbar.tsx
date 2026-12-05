@@ -1,12 +1,15 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Mail, Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { brand, navLinks, platforms } from '../data/showData'
+import { activePlatforms, brand, navLinks, type ContentType } from '../data/showData'
 import { PlatformIcon } from './PlatformIcons'
 
 type Props = {
-  onNav: (href: string, tab?: 'podcast' | 'explainer') => void
+  onNav: (href: string, tab?: ContentType) => void
   onPartner: () => void
+  /** Current Content Hub tab, so scroll-spy can tell "Episodes" from "Nidhi Explained". */
+  hubTab: ContentType
+  trackActive: boolean
 }
 
 export function Wordmark({ className = '' }: { className?: string }) {
@@ -21,9 +24,44 @@ export function Wordmark({ className = '' }: { className?: string }) {
   )
 }
 
-export function Navbar({ onNav, onPartner }: Props) {
+const SPY_SECTIONS = ['content-hub', 'about', 'media-kit', 'inquiry'] as const
+type SpySection = (typeof SPY_SECTIONS)[number] | null
+
+/** Scroll-spy: the section crossing the middle band of the viewport is "current". */
+function useActiveSection(): SpySection {
+  const [active, setActive] = useState<SpySection>(null)
+  useEffect(() => {
+    const visible = new Map<string, boolean>()
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) visible.set(e.target.id, e.isIntersecting)
+        setActive((SPY_SECTIONS.find((id) => visible.get(id)) ?? null) as SpySection)
+      },
+      { rootMargin: '-45% 0px -50% 0px', threshold: 0 },
+    )
+    SPY_SECTIONS.forEach((id) => {
+      const el = document.getElementById(id)
+      if (el) io.observe(el)
+    })
+    return () => io.disconnect()
+  }, [])
+  return active
+}
+
+const linkTab = (label: string, tab?: ContentType): ContentType | undefined => tab ?? (label === 'Episodes' ? 'podcast' : undefined)
+
+export function Navbar({ onNav, onPartner, hubTab, trackActive }: Props) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const section = useActiveSection()
+
+  const isCurrent = (label: string, href: string, tab?: ContentType) => {
+    if (href !== `#${section}`) return false
+    if (href !== '#content-hub') return true
+    // Episodes vs Nidhi Explained share #content-hub — disambiguate by the hub's tab.
+    if (trackActive) return label === 'Episodes'
+    return linkTab(label, tab) === hubTab
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -39,14 +77,14 @@ export function Navbar({ onNav, onPartner }: Props) {
     }
   }, [open])
 
-  const go = (href: string, tab?: 'podcast' | 'explainer') => {
+  const go = (href: string, tab?: ContentType) => {
     setOpen(false)
     onNav(href, tab)
   }
 
   return (
     <header
-      className={`sticky top-0 z-50 border-b backdrop-blur-md transition-colors duration-300 ${
+      className={`sticky top-0 z-50 border-b backdrop-blur-md transition-colors duration-300 print:hidden ${
         scrolled ? 'border-white/10 bg-[#09090B]/80' : 'border-transparent bg-[#09090B]/60'
       }`}
     >
@@ -58,32 +96,42 @@ export function Navbar({ onNav, onPartner }: Props) {
             window.scrollTo({ top: 0, behavior: 'smooth' })
           }}
           aria-label={`${brand.showName} — back to top`}
+          className="inline-flex min-h-11 items-center"
         >
           <Wordmark />
         </a>
 
         <div className="hidden items-center gap-8 lg:flex">
-          {navLinks.map((l) => (
-            <a
-              key={l.label}
-              href={l.href}
-              onClick={(e) => {
-                e.preventDefault()
-                go(l.href, l.tab ?? (l.label === 'Episodes' ? 'podcast' : undefined))
-              }}
-              className="group relative text-sm font-medium text-muted transition-colors hover:text-ink"
-            >
-              {l.label}
-              <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-gold transition-all duration-300 group-hover:w-full" />
-            </a>
-          ))}
+          {navLinks.map((l) => {
+            const current = isCurrent(l.label, l.href, l.tab)
+            return (
+              <a
+                key={l.label}
+                href={l.href}
+                aria-current={current ? 'location' : undefined}
+                onClick={(e) => {
+                  e.preventDefault()
+                  go(l.href, linkTab(l.label, l.tab))
+                }}
+                className={`group relative inline-flex min-h-11 items-center text-sm font-medium transition-colors hover:text-ink ${
+                  current ? 'text-ink' : 'text-muted'
+                }`}
+              >
+                {l.label}
+                <span
+                  className={`absolute bottom-1.5 left-0 h-px bg-gold transition-all duration-300 group-hover:w-full ${current ? 'w-full' : 'w-0'}`}
+                />
+              </a>
+            )
+          })}
         </div>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onPartner}
-            className="hidden items-center gap-2 rounded-full bg-crimson px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_30px_-8px_rgba(200,16,46,0.7)] transition hover:bg-crimson-hover sm:inline-flex"
+            aria-current={section === 'inquiry' ? 'location' : undefined}
+            className="hidden min-h-11 items-center gap-2 rounded-full bg-crimson px-5 text-sm font-semibold text-white shadow-[0_8px_30px_-8px_rgba(200,16,46,0.7)] transition hover:bg-crimson-hover sm:inline-flex"
           >
             Partner With Us
             <ArrowRight className="size-4" />
@@ -91,7 +139,7 @@ export function Navbar({ onNav, onPartner }: Props) {
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="grid size-10 place-items-center rounded-full border border-white/10 text-ink transition hover:bg-white/5 lg:hidden"
+            className="grid size-11 place-items-center rounded-full border border-white/10 text-ink transition hover:bg-white/5 lg:hidden"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
           >
@@ -115,30 +163,29 @@ export function Navbar({ onNav, onPartner }: Props) {
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.25, ease: 'easeOut' }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
             >
               <div className="mx-auto max-w-7xl px-4 pb-6 pt-2 sm:px-6">
                 <ul className="divide-y divide-white/5">
-                  {navLinks.map((l, i) => (
-                    <motion.li
-                      key={l.label}
-                      initial={{ opacity: 0, x: -12 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.05 * i }}
-                    >
-                      <a
-                        href={l.href}
-                        onClick={(e) => {
-                          e.preventDefault()
-                          go(l.href, l.tab ?? (l.label === 'Episodes' ? 'podcast' : undefined))
-                        }}
-                        className="flex items-center justify-between py-4 font-serif text-2xl text-ink"
-                      >
-                        {l.label}
-                        <ArrowRight className="size-5 text-gold" />
-                      </a>
-                    </motion.li>
-                  ))}
+                  {navLinks.map((l) => {
+                    const current = isCurrent(l.label, l.href, l.tab)
+                    return (
+                      <li key={l.label}>
+                        <a
+                          href={l.href}
+                          aria-current={current ? 'location' : undefined}
+                          onClick={(e) => {
+                            e.preventDefault()
+                            go(l.href, linkTab(l.label, l.tab))
+                          }}
+                          className={`flex min-h-14 items-center justify-between font-serif text-2xl ${current ? 'text-gold' : 'text-ink'}`}
+                        >
+                          {l.label}
+                          <ArrowRight className="size-5 text-gold" />
+                        </a>
+                      </li>
+                    )
+                  })}
                 </ul>
                 <button
                   type="button"
@@ -146,19 +193,19 @@ export function Navbar({ onNav, onPartner }: Props) {
                     setOpen(false)
                     onPartner()
                   }}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-crimson py-3.5 text-base font-semibold text-white"
+                  className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-crimson text-base font-semibold text-white"
                 >
                   Partner With Us <ArrowRight className="size-4" />
                 </button>
                 <div className="mt-5 flex justify-center gap-3">
-                  {platforms.filter((p) => p.verified).map((p) => (
+                  {activePlatforms.map((p) => (
                     <a
                       key={p.key}
                       href={p.url}
                       target="_blank"
                       rel="noreferrer"
                       aria-label={p.label}
-                      className="grid size-10 place-items-center rounded-full border border-white/10 text-muted hover:text-ink"
+                      className="grid size-11 place-items-center rounded-full border border-white/10 text-muted hover:text-ink"
                     >
                       <PlatformIcon platform={p.key} />
                     </a>
@@ -166,7 +213,7 @@ export function Navbar({ onNav, onPartner }: Props) {
                   <a
                     href={`mailto:${brand.email}`}
                     aria-label={`Email ${brand.email}`}
-                    className="grid size-10 place-items-center rounded-full border border-white/10 text-muted hover:text-ink"
+                    className="grid size-11 place-items-center rounded-full border border-white/10 text-muted hover:text-ink"
                   >
                     <Mail className="size-4" />
                   </a>
@@ -179,4 +226,3 @@ export function Navbar({ onNav, onPartner }: Props) {
     </header>
   )
 }
-

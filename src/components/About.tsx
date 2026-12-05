@@ -4,7 +4,7 @@ import { Reveal, SectionEyebrow } from './Reveal'
 
 export function About() {
   return (
-    <section id="about" className="relative scroll-mt-20 overflow-hidden border-t border-white/10 py-20 sm:scroll-mt-24 sm:py-28">
+    <section id="about" className="relative scroll-mt-20 overflow-hidden border-t border-white/10 py-14 sm:scroll-mt-24 sm:py-20">
       <div aria-hidden className="pointer-events-none absolute -right-40 top-20 size-[460px] rounded-full bg-crimson/10 blur-[130px]" />
       <div className="relative mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
         {/* Left: quote + studio */}
@@ -25,12 +25,18 @@ export function About() {
             <figure className="overflow-hidden rounded-3xl border border-white/10 bg-charcoal">
               {/* Gradient overlay is scoped to this relative image wrapper only, so the caption below stays bright. */}
               <div className="relative aspect-[4/3] overflow-hidden">
-                <img
-                  src={images.studio}
-                  alt="Broadcast microphone on a boom arm in a dark studio"
-                  loading="lazy"
-                  className="size-full object-cover object-[center_62%]"
-                />
+                <picture>
+                  <source srcSet={images.studioWebp} type="image/webp" />
+                  <img
+                    src={images.studio}
+                    alt="Broadcast microphone on a boom arm in a dark studio"
+                    width={1000}
+                    height={750}
+                    loading="eager"
+                    decoding="async"
+                    className="size-full object-cover"
+                  />
+                </picture>
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/30 to-transparent" />
                 <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-ink backdrop-blur">
                   <span className="size-1.5 rounded-full bg-crimson" /> On Air

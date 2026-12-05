@@ -12,7 +12,7 @@ const icons: Record<TrackId, typeof Shield> = {
 
 export function BingeTracks({ activeTrack, onSelect }: { activeTrack: TrackId | null; onSelect: (t: TrackId) => void }) {
   return (
-    <section id="start-here" className="relative mx-auto max-w-7xl scroll-mt-20 px-4 pt-20 sm:px-6 sm:pt-28">
+    <section id="start-here" className="relative mx-auto max-w-7xl scroll-mt-20 px-4 pt-14 sm:px-6 sm:pt-20">
       <Reveal className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <SectionEyebrow>Start Here</SectionEyebrow>

@@ -55,6 +55,27 @@
   }
 }
 
+/* ── Print: only the one-page media kit ─────────────────────────────────────── */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    overflow: visible !important;
+  }
+  .grain::after {
+    display: none;
+  }
+  .print-kit {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 

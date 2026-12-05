@@ -33,10 +33,13 @@ export interface Episode {
   guest?: string
   category: Category
   duration: string
-  views?: string
+  /** Social-proof badge. Only standout numbers/labels — low counts dilute the 333K+ headline. */
+  badge?: string
   track: TrackId
-  /** Set false when YouTube has no 1280×720 frame for this video (avoids a 404 before fallback). */
+  /** Set false when YouTube has no 1280×720 frame for this video (starts at sddefault instead). */
   hasMaxresThumb?: boolean
+  /** Vertical YouTube Short: rendered from the 9:16 original over a blurred backdrop. */
+  vertical?: boolean
   summary: string
   keyTakeaways: [string, string, string]
   chapters: Chapter[]
@@ -47,9 +50,11 @@ export type PlatformKey = 'youtube' | 'instagram' | 'linkedin' | 'spotify' | 'ap
 // ── Helpers ──────────────────────────────────────────────────────────────────
 // maxresdefault (1280×720) and mqdefault (320×180) are native 16:9 — no letterbox bars.
 // Not every video has a maxres frame, so <YouTubeThumb> falls back to mqdefault on error.
-export const thumbUrl = (id: string) => `https://img.youtube.com/vi/${id}/maxresdefault.jpg`
-// (episodes flagged hasMaxresThumb: false go straight to mqdefault)
-export const thumbFallbackUrl = (id: string) => `https://img.youtube.com/vi/${id}/mqdefault.jpg`
+// Thumbnail chain (see <YouTubeThumb>): maxresdefault 1280×720 → sddefault 640×480
+// (letterboxed 4:3, scaled 1.34× to a clean 16:9) → mqdefault 320×180.
+// Shorts use oardefault, the original 9:16 frame.
+export type ThumbVariant = 'maxresdefault' | 'sddefault' | 'mqdefault' | 'oardefault'
+export const ytThumb = (id: string, variant: ThumbVariant) => `https://i.ytimg.com/vi/${id}/${variant}.jpg`
 export const watchUrl = (id: string, seconds = 0) =>
   `https://www.youtube.com/watch?v=${id}${seconds > 0 ? `&t=${seconds}s` : ''}`
 export const embedUrl = (id: string, seconds = 0) =>
@@ -67,8 +72,8 @@ export const brand = {
   previewBar: 'Interactive Concept Preview tailored for Nidhi Vasandani • Built by Abhijeet Barik',
 }
 
-// `verified: false` channels render as non-clickable "Coming Soon" pills — never as
-// links to a platform's generic homepage. Flip to true once the real URL is in place.
+// `verified: false` channels are not rendered anywhere (no dead "Coming Soon" pills, never
+// links to a platform's generic homepage). Flip to true once the real URL is in place.
 export interface Platform {
   key: PlatformKey
   label: string
@@ -89,19 +94,25 @@ export const platforms: Platform[] = [
 ]
 
 export const getPlatform = (key: PlatformKey) => platforms.find((p) => p.key === key)!
+/** Only channels with real URLs are ever rendered. */
+export const activePlatforms = platforms.filter((p) => p.verified)
+/** Optional audience stat shown next to a channel label. */
+export const platformStats: Partial<Record<PlatformKey, string>> = { youtube: '333K+' }
 
 // ── Images ───────────────────────────────────────────────────────────────────
 // Relative paths resolve from public/ both locally and on GitHub Pages.
 export const images = {
-  portrait: './images/nidhi-portrait.jpg', // REPLACE: swap for a newer HD portrait if desired
+  portrait: './images/nidhi-portrait.jpg', // REPLACE: swap for a newer HD portrait if desired (keep <140 KB)
+  portraitWebp: './images/nidhi-portrait.webp',
   // Local copy of https://images.unsplash.com/photo-1590602847861-f357a9332bbc (Unsplash licence)
   studio: './images/studio.jpg', // REPLACE: swap with Nidhi's real Noida studio photo
+  studioWebp: './images/studio.webp',
 }
 
 // ── Hero ─────────────────────────────────────────────────────────────────────
 export const hero = {
   eyebrow: 'New episodes every week • Hindi & Hinglish',
-  headlineA: 'Hardwork Has No Alternatives.',
+  headlineA: 'Hardwork Has No Alternatives.', // REPLACE: confirm Nidhi's exact spelling ("Hardwork" vs "Hard Work")
   headlineB: 'Stories That Move India.',
   hindiTagline: 'सच्ची बातचीत • निडर पत्रकारिता',
   subheadline:
@@ -189,7 +200,7 @@ export const episodes: Episode[] = [
     guest: 'Sonu Sharma',
     category: 'Mindset & Success',
     duration: '1:10:35',
-    views: '160K+ Views',
+    badge: '160K+ Views',
     track: 'mindset-growth',
     summary:
       'India’s most-watched motivational speaker on why the hit of a viral video fades by morning — and how a clear intention, not hype, is what actually keeps you moving on the hard days.',
@@ -212,7 +223,6 @@ export const episodes: Episode[] = [
     guest: 'Naagru Vikaas',
     category: 'Human Stories & Psychology',
     duration: '1:14:35',
-    views: '42K+ Views',
     track: 'mindset-growth',
     summary:
       'A deep dive into dermatoglyphics — the study of fingerprint patterns — and the bold claims around personality and talent. Nidhi asks the sceptic’s questions so you don’t have to.',
@@ -235,7 +245,6 @@ export const episodes: Episode[] = [
     guest: 'Suresh Oberoi',
     category: 'Culture & Cinema',
     duration: '1:50:57',
-    views: '25K+ Views',
     track: 'politics-culture',
     summary:
       'From radio and theatre to fifty years in Hindi cinema, the veteran actor looks back on rejection, reinvention and what it was like to watch his son Vivek take on the same industry.',
@@ -258,7 +267,6 @@ export const episodes: Episode[] = [
     guest: 'Amb. Deepak Vohra',
     category: 'Defense & Geopolitics',
     duration: '39:37',
-    views: '25K+ Views',
     track: 'defense-nation',
     summary:
       'A former Indian ambassador separates signal from noise on the Iran–Israel escalation — the proxies, the oil routes, the great-power stakes — and what it all means for India.',
@@ -281,9 +289,8 @@ export const episodes: Episode[] = [
     guest: 'Maj. Gen. GD Bakshi (Retd.)',
     category: 'Defense & Geopolitics',
     duration: '1:27:40',
-    views: '17K+ Views',
     track: 'defense-nation',
-    hasMaxresThumb: false, // maxresdefault.jpg returns 404 for this video
+    hasMaxresThumb: false, // maxresdefault.jpg returns 404 for this video → starts at sddefault
     summary:
       'One of India’s most outspoken military voices breaks down Operation Sindoor, the pressure on the China border and whether India’s forces are ready for a two-front future.',
     keyTakeaways: [
@@ -305,7 +312,6 @@ export const episodes: Episode[] = [
     guest: 'Capt. Yashika Hatwal Tyagi',
     category: 'Defense & Geopolitics',
     duration: '1:23:18',
-    views: '10K+ Views',
     track: 'defense-nation',
     summary:
       'One of the first women officers to serve during the Kargil War shares a story of duty, loss and resilience — and what courage looks like long after the war ends.',
@@ -328,7 +334,7 @@ export const episodes: Episode[] = [
     guest: 'Padma Shri Dr. Mohsin Wali',
     category: 'Health & Wellness',
     duration: '1:29:44',
-    views: 'Latest',
+    badge: 'New',
     track: 'health-science',
     summary:
       'A Padma Shri cardiologist explains why heart attacks are striking Indians in their 20s and 30s, which gym supplements to avoid, and the daily habits that genuinely protect your heart.',
@@ -351,7 +357,7 @@ export const episodes: Episode[] = [
     guest: 'Vijay Vikram Singh (Voice of Bigg Boss)',
     category: 'Mindset & Success',
     duration: 'Featured',
-    views: 'New',
+    badge: 'Featured',
     track: 'mindset-growth',
     summary:
       'The unmistakable voice of Bigg Boss on years of rejection, the bitterness that almost won, and the choice that turned failure into fuel for a career millions now recognise.',
@@ -480,7 +486,8 @@ export const episodes: Episode[] = [
     title: '5 Life-Changing Tips for Indian Youth (Viral Spotlight)',
     category: 'Mindset & Success',
     duration: '3:00',
-    views: '1.4M+ Views',
+    badge: '1.4M+ Viral',
+    vertical: true,
     track: 'mindset-growth',
     summary:
       'The briefing that reached 1.4 million viewers: five blunt, practical habits for young Indians who want to build careers, health and character — starting today.',
@@ -540,21 +547,46 @@ export const sponsorPackages = [
     title: 'Health & Wellness Partner',
     alignment: 'Aligned with Padma Shri Dr. Mohsin Wali',
     icon: 'health' as const,
-    inclusions: ['Presenting slot on health episodes', 'Doctor-led myth-busting integration', 'Shorts + Instagram cut-downs'],
+    budget: '₹3–7 Lakh',
+    term: 'per quarter',
+    exclusivity: '90-day category exclusivity',
+    deliverables: [
+      '4 long-form episodes with a 60–90s host-read integration',
+      '6 Shorts / Reels cut-downs from health episodes',
+      'Pinned comment + description link with UTM tracking',
+      'Doctor-led myth-busting segment (brand-safe, fact-checked)',
+    ],
   },
   {
     title: 'Finance, EdTech & Career Partner',
     alignment: 'Aligned with Sonu Sharma & 1.4M+ viral youth explainers',
     icon: 'career' as const,
-    inclusions: ['Mid-roll in mindset & career episodes', 'Nidhi Explained youth-series sponsorship', 'Pinned link + community post'],
+    budget: '₹7–15 Lakh',
+    term: 'per quarter',
+    exclusivity: '90-day category exclusivity',
+    deliverables: [
+      '6 mindset & career episodes with host-read integration',
+      '2 dedicated Nidhi Explained briefings',
+      '8 Shorts / Reels cut-downs + pinned link with UTM',
+      'Community post at launch and mid-campaign',
+    ],
   },
   {
     title: 'National & Defense Thought Leadership Partner',
     alignment: 'Aligned with Maj. Gen. GD Bakshi, Amb. Deepak Vohra & Kargil veterans',
     icon: 'defense' as const,
-    inclusions: ['Title partner for defence specials', 'Independence & Republic Day features', 'Branded long-form panel'],
+    budget: '₹15 Lakh+',
+    term: 'per half-year',
+    exclusivity: '6-month category exclusivity',
+    deliverables: [
+      'Title partner on 3 defence & geopolitics specials',
+      'Independence Day & Republic Day feature episodes',
+      '1 branded long-form panel + 10 Shorts / Reels',
+      'Pinned links with UTM + quarterly performance report',
+    ],
   },
 ]
+// REPLACE: package budgets, terms and deliverables are indicative proposals — confirm with Nidhi's team.
 
 export const mediaKit = {
   scale: [
@@ -579,10 +611,16 @@ export const mediaKit = {
 }
 
 // ── Inquiry ──────────────────────────────────────────────────────────────────
+// ── Form delivery ─────────────────────────────────────────────────────────────
+// REPLACE: paste a Formspree (or compatible JSON) endpoint, e.g. 'https://formspree.io/f/abcdwxyz'.
+// When empty, forms prepare a brief and hand off to the visitor's email app / clipboard instead.
+export const FORMSPREE_ENDPOINT = ''
+export const NEWSLETTER_ENDPOINT = ''
+
 export const inquiry = {
   headquarters: 'Studio Headquarters — Noida, Uttar Pradesh, India',
   responsePromise: 'We respond to every serious inquiry within 24 hours.',
-  budgets: ['Under ₹1 Lakh', '₹1–3 Lakh', '₹3–7 Lakh', '₹7–15 Lakh', '₹15 Lakh+', 'Not sure yet'],
+  budgets: ['₹1–3 Lakh (pilot)', '₹3–7 Lakh (Health & Wellness tier)', '₹7–15 Lakh (Finance, EdTech & Career tier)', '₹15 Lakh+ (Defense Thought Leadership tier)', 'Not sure yet'],
   pressTypes: ['Keynote / Speaking', 'Panel Moderation', 'Press Interview', 'Event Anchoring', 'Other'],
 }
 
