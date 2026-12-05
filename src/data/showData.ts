@@ -35,6 +35,8 @@ export interface Episode {
   duration: string
   views?: string
   track: TrackId
+  /** Set false when YouTube has no 1280×720 frame for this video (avoids a 404 before fallback). */
+  hasMaxresThumb?: boolean
   summary: string
   keyTakeaways: [string, string, string]
   chapters: Chapter[]
@@ -43,7 +45,11 @@ export interface Episode {
 export type PlatformKey = 'youtube' | 'instagram' | 'linkedin' | 'spotify' | 'apple'
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
-export const thumbUrl = (id: string) => `https://img.youtube.com/vi/${id}/hqdefault.jpg`
+// maxresdefault (1280×720) and mqdefault (320×180) are native 16:9 — no letterbox bars.
+// Not every video has a maxres frame, so <YouTubeThumb> falls back to mqdefault on error.
+export const thumbUrl = (id: string) => `https://img.youtube.com/vi/${id}/maxresdefault.jpg`
+// (episodes flagged hasMaxresThumb: false go straight to mqdefault)
+export const thumbFallbackUrl = (id: string) => `https://img.youtube.com/vi/${id}/mqdefault.jpg`
 export const watchUrl = (id: string, seconds = 0) =>
   `https://www.youtube.com/watch?v=${id}${seconds > 0 ? `&t=${seconds}s` : ''}`
 export const embedUrl = (id: string, seconds = 0) =>
@@ -61,25 +67,35 @@ export const brand = {
   previewBar: 'Interactive Concept Preview tailored for Nidhi Vasandani • Built by Abhijeet Barik',
 }
 
-export const platforms: { key: PlatformKey; label: string; url: string; handle: string }[] = [
-  { key: 'youtube', label: 'YouTube', url: 'https://www.youtube.com/@nidhivasandani19', handle: '@nidhivasandani19' },
-  { key: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/vasandaninidhi', handle: '@vasandaninidhi' },
-  // REPLACE: exact LinkedIn profile URL for "Nidhi Vasandani — The Nidhi Show"
-  { key: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com', handle: 'Nidhi Vasandani — The Nidhi Show' },
-  // REPLACE: Spotify show URL
-  { key: 'spotify', label: 'Spotify', url: 'https://open.spotify.com', handle: 'The Nidhi Show' },
-  // REPLACE: Apple Podcasts show URL
-  { key: 'apple', label: 'Apple Podcasts', url: 'https://podcasts.apple.com', handle: 'The Nidhi Show' },
+// `verified: false` channels render as non-clickable "Coming Soon" pills — never as
+// links to a platform's generic homepage. Flip to true once the real URL is in place.
+export interface Platform {
+  key: PlatformKey
+  label: string
+  url: string
+  handle: string
+  verified: boolean
+}
+
+export const platforms: Platform[] = [
+  { key: 'youtube', label: 'YouTube', url: 'https://www.youtube.com/@nidhivasandani19', handle: '@nidhivasandani19', verified: true },
+  { key: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/vasandaninidhi', handle: '@vasandaninidhi', verified: true },
+  // REPLACE: exact LinkedIn profile URL for "Nidhi Vasandani — The Nidhi Show", then set verified: true
+  { key: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com', handle: 'Nidhi Vasandani — The Nidhi Show', verified: false },
+  // REPLACE: Spotify show URL, then set verified: true
+  { key: 'spotify', label: 'Spotify', url: 'https://open.spotify.com', handle: 'The Nidhi Show', verified: false },
+  // REPLACE: Apple Podcasts show URL, then set verified: true
+  { key: 'apple', label: 'Apple Podcasts', url: 'https://podcasts.apple.com', handle: 'The Nidhi Show', verified: false },
 ]
 
-export const platformUrl = (key: PlatformKey) => platforms.find((p) => p.key === key)!.url
+export const getPlatform = (key: PlatformKey) => platforms.find((p) => p.key === key)!
 
 // ── Images ───────────────────────────────────────────────────────────────────
 // Relative paths resolve from public/ both locally and on GitHub Pages.
 export const images = {
   portrait: './images/nidhi-portrait.jpg', // REPLACE: swap for a newer HD portrait if desired
-  // Local copy of https://images.unsplash.com/photo-1598488035139-bdbb2231ce04 (Unsplash licence)
-  studio: './images/studio.jpg', // REPLACE: a real photo of the Noida studio
+  // Local copy of https://images.unsplash.com/photo-1590602847861-f357a9332bbc (Unsplash licence)
+  studio: './images/studio.jpg', // REPLACE: swap with Nidhi's real Noida studio photo
 }
 
 // ── Hero ─────────────────────────────────────────────────────────────────────
@@ -267,6 +283,7 @@ export const episodes: Episode[] = [
     duration: '1:27:40',
     views: '17K+ Views',
     track: 'defense-nation',
+    hasMaxresThumb: false, // maxresdefault.jpg returns 404 for this video
     summary:
       'One of India’s most outspoken military voices breaks down Operation Sindoor, the pressure on the China border and whether India’s forces are ready for a two-front future.',
     keyTakeaways: [
@@ -547,9 +564,9 @@ export const mediaKit = {
     { value: '20+ Yrs', label: 'On-air trust' },
   ],
   brandSafety: [
-    'Two decades of editorial standards from India’s top newsrooms',
-    'No sensationalism, no clickbait thumbnails, no hate speech',
-    'Pre-approved scripts and sponsor reads in Hindi, Hinglish or English',
+    'Calm, fact-first journalism free from TV shouting matches',
+    '100% host-vetted integrations aligned to episode context',
+    'Backed by 20+ years of mainstream newsroom editorial rigor',
   ],
   deliverables: [
     'Integrated 60–90s host read in long-form episodes',

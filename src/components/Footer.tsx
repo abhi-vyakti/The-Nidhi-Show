@@ -194,9 +194,16 @@ export function Footer({ onNav }: { onNav: (href: string, tab?: 'podcast' | 'exp
             <ul className="mt-4 space-y-2.5">
               {platforms.map((p) => (
                 <li key={p.key}>
-                  <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2.5 text-sm text-muted transition hover:text-ink">
-                    <PlatformIcon platform={p.key} className="size-4" /> {p.label}
-                  </a>
+                  {p.verified ? (
+                    <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2.5 text-sm text-muted transition hover:text-ink">
+                      <PlatformIcon platform={p.key} className="size-4" /> {p.label}
+                    </a>
+                  ) : (
+                    <span aria-disabled="true" className="inline-flex cursor-default items-center gap-2.5 text-sm text-white/30">
+                      <PlatformIcon platform={p.key} className="size-4" /> {p.label}
+                      <span className="rounded-full border border-white/10 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wider">Coming Soon</span>
+                    </span>
+                  )}
                 </li>
               ))}
               <li>

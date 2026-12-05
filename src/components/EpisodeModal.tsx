@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, Clock, ExternalLink, Link2, ListOrdered, Play, Sparkles, X } from 'lucide-react'
+import { Check, Clock, ExternalLink, Headphones, Link2, ListOrdered, Play, Sparkles, X } from 'lucide-react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { brand, embedUrl, platformUrl, watchUrl, type Episode } from '../data/showData'
+import { brand, embedUrl, getPlatform, watchUrl, type Episode } from '../data/showData'
 import { copyText } from '../lib/scroll'
 import { SpotifyIcon, YouTubeIcon } from './PlatformIcons'
 
@@ -40,17 +40,17 @@ export function useModalBehaviour(onClose: () => void, focusRef: RefObject<HTMLE
 function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; initialSeconds: number; onClose: () => void }) {
   const [start, setStart] = useState(initialSeconds)
   const [seekCount, setSeekCount] = useState(0)
-  const [copied, setCopied] = useState(false)
+  const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const closeRef = useRef<HTMLButtonElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useModalBehaviour(onClose, closeRef)
 
   useEffect(() => {
-    if (!copied) return
-    const t = setTimeout(() => setCopied(false), 2200)
+    if (shareState === 'idle') return
+    const t = setTimeout(() => setShareState('idle'), 2200)
     return () => clearTimeout(t)
-  }, [copied])
+  }, [shareState])
 
   const seek = (seconds: number) => {
     setStart(seconds)
@@ -62,10 +62,21 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
   }
 
   const share = async () => {
-    const ok = await copyText(watchUrl(e.id))
-    setCopied(ok)
+    const url = watchUrl(e.id)
+    if (await copyText(url)) return setShareState('copied')
+    // Clipboard blocked (e.g. insecure context or unfocused document): try the native share sheet.
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: e.title, url })
+        return
+      } catch {
+        /* user dismissed or unsupported */
+      }
+    }
+    setShareState('failed')
   }
 
+  const spotify = getPlatform('spotify')
   const activeChapter = [...e.chapters].reverse().find((c) => start >= c.seconds)
 
   return (
@@ -97,10 +108,37 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
           <button
             type="button"
             onClick={share}
-            className="hidden shrink-0 items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-gold hover:text-gold sm:inline-flex"
+            aria-live="polite"
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+              shareState === 'copied'
+                ? 'border-emerald-500/40 text-emerald-300'
+                : shareState === 'failed'
+                  ? 'border-crimson/50 text-crimson-hover'
+                  : 'border-white/15 text-ink hover:border-gold hover:text-gold'
+            }`}
           >
-            {copied ? <Check className="size-3.5 text-emerald-400" /> : <Link2 className="size-3.5" />}
-            {copied ? 'Link Copied!' : 'Share Episode'}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={shareState}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.15 }}
+                className="inline-flex items-center gap-1.5"
+              >
+                {shareState === 'copied' ? <Check className="size-3.5" /> : <Link2 className="size-3.5" />}
+                {shareState === 'copied' ? (
+                  'Link Copied!'
+                ) : shareState === 'failed' ? (
+                  'Copy failed'
+                ) : (
+                  <>
+                    <span className="sm:hidden">Share</span>
+                    <span className="hidden sm:inline">Share Episode</span>
+                  </>
+                )}
+              </motion.span>
+            </AnimatePresence>
           </button>
           <button
             ref={closeRef}
@@ -122,7 +160,7 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
                 src={embedUrl(e.id, start)}
                 title={e.title}
                 className="absolute inset-0 size-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
               />
@@ -149,14 +187,23 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
                 >
                   <YouTubeIcon className="size-4" /> Watch on YouTube <ExternalLink className="size-3.5 opacity-70" />
                 </a>
-                <a
-                  href={platformUrl('spotify')}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-ink transition hover:border-[#1DB954] hover:text-[#1DB954]"
-                >
-                  <SpotifyIcon className="size-4" /> Listen on Spotify
-                </a>
+                {spotify.verified ? (
+                  <a
+                    href={spotify.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-ink transition hover:border-[#1DB954] hover:text-[#1DB954]"
+                  >
+                    <SpotifyIcon className="size-4" /> Listen on Spotify
+                  </a>
+                ) : (
+                  <span
+                    aria-disabled="true"
+                    className="inline-flex cursor-default items-center justify-center gap-2 rounded-full border border-dashed border-white/10 px-5 py-3 text-sm font-medium text-white/40"
+                  >
+                    <Headphones className="size-4" /> More Audio Platforms Coming Soon
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -206,28 +253,6 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
                 )
               })}
             </ol>
-
-            <div className="mt-8 rounded-2xl border border-white/10 bg-obsidian/60 p-4">
-              <p className="text-sm font-semibold text-ink">Know someone who needs this conversation?</p>
-              <button
-                type="button"
-                onClick={share}
-                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/15 px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-gold hover:text-gold"
-              >
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={copied ? 'copied' : 'share'}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    className="inline-flex items-center gap-2"
-                  >
-                    {copied ? <Check className="size-4 text-emerald-400" /> : <Link2 className="size-4" />}
-                    {copied ? 'Link Copied!' : 'Share Episode'}
-                  </motion.span>
-                </AnimatePresence>
-              </button>
-            </div>
           </aside>
         </div>
       </motion.div>

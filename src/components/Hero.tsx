@@ -1,16 +1,16 @@
 import { motion } from 'framer-motion'
 import { ArrowRight, Play } from 'lucide-react'
-import { findEpisode, hero, images, platforms, thumbUrl } from '../data/showData'
-import { PlatformIcon } from './PlatformIcons'
+import { findEpisode, hero, images, platforms } from '../data/showData'
+import { PlatformPill } from './PlatformIcons'
 
 type Props = {
   onWatchFeatured: () => void
-  onPitch: () => void
+  onSponsor: () => void
 }
 
 const ease = [0.22, 1, 0.36, 1] as const
 
-export function Hero({ onWatchFeatured, onPitch }: Props) {
+export function Hero({ onWatchFeatured, onSponsor }: Props) {
   const featured = findEpisode(hero.featuredEpisodeId)!
 
   return (
@@ -88,7 +88,7 @@ export function Hero({ onWatchFeatured, onPitch }: Props) {
             </button>
             <button
               type="button"
-              onClick={onPitch}
+              onClick={onSponsor}
               className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-7 py-4 text-base font-semibold text-ink transition hover:border-gold/60 hover:text-gold"
             >
               {hero.secondaryCta}
@@ -105,15 +105,7 @@ export function Hero({ onWatchFeatured, onPitch }: Props) {
           >
             {platforms.map((p) => (
               <li key={p.key}>
-                <a
-                  href={p.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-muted transition hover:border-white/25 hover:text-ink"
-                >
-                  <PlatformIcon platform={p.key} className="size-3.5" />
-                  {p.label}
-                </a>
+                <PlatformPill platform={p} />
               </li>
             ))}
           </motion.ul>
@@ -139,7 +131,7 @@ export function Hero({ onWatchFeatured, onPitch }: Props) {
               />
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/10 to-transparent" />
 
-              <span className="glass absolute right-4 top-4 rounded-full border border-white/15 px-3 py-1.5 text-[10px] font-bold tracking-[0.2em] text-ink sm:text-[11px]">
+              <span className="glass absolute left-3.5 top-3.5 rounded-full border border-white/15 px-3 py-1.5 text-[10px] font-bold tracking-[0.2em] text-ink sm:text-[11px]">
                 <span className="mr-1.5 inline-block size-1.5 -translate-y-px rounded-full bg-crimson align-middle" />
                 {hero.portraitPill}
               </span>
@@ -147,16 +139,11 @@ export function Hero({ onWatchFeatured, onPitch }: Props) {
               <button
                 type="button"
                 onClick={onWatchFeatured}
-                className="glass group absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-2xl border border-white/15 p-2.5 text-left transition hover:border-gold/50 sm:inset-x-4 sm:bottom-4 sm:p-3"
+                className="glass group absolute inset-x-3 bottom-3 flex items-center gap-3.5 rounded-2xl border border-white/15 p-3 text-left transition hover:border-gold/50 sm:inset-x-4 sm:bottom-4 sm:p-3"
                 aria-label={`Play most watched episode: ${featured.title}`}
               >
-                <span className="relative shrink-0 overflow-hidden rounded-xl">
-                  <img src={thumbUrl(featured.id)} alt="" className="h-14 w-24 object-cover sm:h-16 sm:w-28" loading="lazy" />
-                  <span className="absolute inset-0 grid place-items-center bg-black/30">
-                    <span className="grid size-7 place-items-center rounded-full bg-crimson transition group-hover:scale-110">
-                      <Play className="size-3 fill-white text-white" />
-                    </span>
-                  </span>
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-crimson shadow-[0_8px_24px_-6px_rgba(200,16,46,0.8)] transition group-hover:scale-110 group-hover:bg-crimson-hover sm:size-12">
+                  <Play className="ml-0.5 size-4 fill-white text-white" />
                 </span>
                 <span className="min-w-0">
                   <span className="block text-[10px] font-bold tracking-[0.18em] text-gold">{hero.featuredLabel}</span>

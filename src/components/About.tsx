@@ -17,7 +17,7 @@ export function About() {
               <p lang="hi" className="mt-4 font-deva text-lg text-gold/80">
                 {about.pullQuoteHindi}
               </p>
-              <footer className="mt-4 text-sm text-muted">— Nidhi Vasandani, Founder &amp; Managing Director</footer>
+              <cite className="mt-4 block text-sm not-italic text-muted">— Nidhi Vasandani, Founder &amp; Managing Director</cite>
             </blockquote>
           </Reveal>
 
@@ -25,7 +25,12 @@ export function About() {
             <figure className="overflow-hidden rounded-3xl border border-white/10 bg-charcoal">
               {/* Gradient overlay is scoped to this relative image wrapper only, so the caption below stays bright. */}
               <div className="relative aspect-[4/3] overflow-hidden">
-                <img src={images.studio} alt="Recording studio console" loading="lazy" className="size-full object-cover" />
+                <img
+                  src={images.studio}
+                  alt="Broadcast microphone on a boom arm in a dark studio"
+                  loading="lazy"
+                  className="size-full object-cover object-[center_62%]"
+                />
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/30 to-transparent" />
                 <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-ink backdrop-blur">
                   <span className="size-1.5 rounded-full bg-crimson" /> On Air

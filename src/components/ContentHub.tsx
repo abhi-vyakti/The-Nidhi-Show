@@ -6,13 +6,13 @@ import {
   brand,
   categories,
   episodes,
-  thumbUrl,
   type Category,
   type ContentType,
   type Episode,
   type TrackId,
 } from '../data/showData'
 import { Reveal, SectionEyebrow } from './Reveal'
+import { YouTubeThumb } from './YouTubeThumb'
 
 type Props = {
   tab: ContentType
@@ -32,6 +32,11 @@ export function ContentHub({ tab, onTab, track, onClearTrack, onOpen }: Props) {
   const [category, setCategory] = useState<'All' | Category>('All')
 
   const trackInfo = track ? bingeTracks.find((t) => t.id === track) : null
+  const trackCounts = useMemo(() => {
+    const items = track ? episodes.filter((e) => e.track === track) : []
+    const pods = items.filter((e) => e.type === 'podcast').length
+    return { pods, explainers: items.length - pods }
+  }, [track])
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -106,7 +111,11 @@ export function ContentHub({ tab, onTab, track, onClearTrack, onOpen }: Props) {
               <p className="text-sm text-muted">
                 <span className="mr-2 text-[10px] font-bold uppercase tracking-[0.22em] text-gold">Binge Track</span>
                 <span className="font-serif text-lg font-semibold text-ink">{trackInfo.title}</span>
-                <span className="ml-2">· podcasts &amp; briefings across both formats</span>
+                <span className="ml-2">
+                  {`· ${trackCounts.pods} podcast${trackCounts.pods === 1 ? '' : 's'} · ${trackCounts.explainers} briefing${
+                    trackCounts.explainers === 1 ? '' : 's'
+                  } across both formats`}
+                </span>
               </p>
               <button
                 type="button"
@@ -226,37 +235,36 @@ function EpisodeCard({
       className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-charcoal transition-colors hover:border-white/20"
     >
       <button type="button" onClick={onOpen} className="flex h-full flex-col text-left" aria-label={`Play ${e.title}`}>
+        {/* Thumbnail: native 16:9 image, only the play button + duration overlaid so
+            guest faces and thumbnail headlines are never covered or cropped. */}
         <div className="relative aspect-video overflow-hidden bg-black">
-          <img
-            src={thumbUrl(e.id)}
-            alt=""
-            loading="lazy"
-            className="size-full scale-[1.02] object-cover transition duration-700 group-hover:scale-[1.07]"
-          />
-          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/30" />
-          <span className="absolute left-3 top-3 max-w-[60%] truncate rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-gold backdrop-blur">
-            {e.category}
-          </span>
-          {e.views && (
-            <span className="absolute right-3 top-3 rounded-full bg-crimson px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
-              {e.views}
-            </span>
-          )}
+          <YouTubeThumb id={e.id} maxres={e.hasMaxresThumb !== false} className="size-full object-cover transition duration-500 group-hover:brightness-110" />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/45 to-transparent" />
           <span className="absolute inset-0 grid place-items-center">
-            <span className="glass grid size-14 place-items-center rounded-full border border-white/25 transition duration-300 group-hover:scale-110 group-hover:border-crimson group-hover:bg-crimson">
-              <Play className="ml-0.5 size-5 fill-white text-white" />
+            <span className="glass grid size-12 place-items-center rounded-full border border-white/25 opacity-90 transition duration-300 group-hover:scale-110 group-hover:border-crimson group-hover:bg-crimson group-hover:opacity-100">
+              <Play className="ml-0.5 size-4 fill-white text-white" />
             </span>
           </span>
-          <span className="absolute bottom-3 right-3 rounded-md bg-black/75 px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
+          <span className="absolute bottom-2.5 right-2.5 rounded-md bg-black/80 px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
             {e.duration}
           </span>
-          {showType && (
-            <span className="absolute bottom-3 left-3 rounded-md border border-white/20 bg-black/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
-              {e.type === 'podcast' ? 'Podcast' : 'Explained'}
-            </span>
-          )}
         </div>
         <div className="flex flex-1 flex-col p-5">
+          <div className="mb-3 flex flex-wrap items-center gap-1.5">
+            {showType && (
+              <span className="rounded-md border border-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink/80">
+                {e.type === 'podcast' ? 'Podcast' : 'Explained'}
+              </span>
+            )}
+            <span className="rounded-full border border-gold/30 bg-gold/5 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold">
+              {e.category}
+            </span>
+            {e.views && (
+              <span className="rounded-full bg-crimson/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-crimson-hover">
+                {e.views}
+              </span>
+            )}
+          </div>
           <h3 className="line-clamp-2 font-serif text-lg font-semibold leading-snug text-ink transition group-hover:text-white">
             {e.title}
           </h3>

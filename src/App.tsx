@@ -54,7 +54,7 @@ export default function App() {
       <PreviewBar />
       <Navbar onNav={handleNav} onPartner={() => goToInquiry('sponsor')} />
       <main>
-        <Hero onWatchFeatured={() => openEpisode(findEpisode(hero.featuredEpisodeId)!)} onPitch={() => goToInquiry('guest')} />
+        <Hero onWatchFeatured={() => openEpisode(findEpisode(hero.featuredEpisodeId)!)} onSponsor={() => goToInquiry('sponsor')} />
         <TrustStrip />
         <BingeTracks activeTrack={track} onSelect={selectTrack} />
         <ContentHub tab={hubTab} onTab={changeHubTab} track={track} onClearTrack={() => setTrack(null)} onOpen={(e) => openEpisode(e)} />

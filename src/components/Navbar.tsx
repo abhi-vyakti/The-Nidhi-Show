@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Menu, X } from 'lucide-react'
+import { ArrowRight, Mail, Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { brand, navLinks, platforms } from '../data/showData'
 import { PlatformIcon } from './PlatformIcons'
@@ -151,7 +151,7 @@ export function Navbar({ onNav, onPartner }: Props) {
                   Partner With Us <ArrowRight className="size-4" />
                 </button>
                 <div className="mt-5 flex justify-center gap-3">
-                  {platforms.map((p) => (
+                  {platforms.filter((p) => p.verified).map((p) => (
                     <a
                       key={p.key}
                       href={p.url}
@@ -163,6 +163,13 @@ export function Navbar({ onNav, onPartner }: Props) {
                       <PlatformIcon platform={p.key} />
                     </a>
                   ))}
+                  <a
+                    href={`mailto:${brand.email}`}
+                    aria-label={`Email ${brand.email}`}
+                    className="grid size-10 place-items-center rounded-full border border-white/10 text-muted hover:text-ink"
+                  >
+                    <Mail className="size-4" />
+                  </a>
                 </div>
               </div>
             </motion.div>

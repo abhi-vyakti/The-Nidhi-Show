@@ -28,9 +28,9 @@ const forms: Record<InquiryTab, { intro: string; submit: string; fields: Field[]
     intro: 'Tell us about your brand and goals — we’ll reply with the full deck and available slots.',
     submit: 'Request Sponsorship Deck',
     fields: [
-      { name: 'name', label: 'Your name', type: 'text', required: true, half: true },
-      { name: 'company', label: 'Brand / Company', type: 'text', required: true, half: true },
-      { name: 'email', label: 'Work email', type: 'email', required: true, half: true },
+      { name: 'name', label: 'Your name', type: 'text', required: true, half: true, placeholder: 'e.g. Aarav Mehta' },
+      { name: 'company', label: 'Brand / Company', type: 'text', required: true, half: true, placeholder: 'e.g. Apollo Diagnostics / Agency' },
+      { name: 'email', label: 'Work email', type: 'email', required: true, half: true, placeholder: 'name@company.com' },
       { name: 'budget', label: 'Campaign budget', type: 'select', required: true, half: true, options: inquiry.budgets },
       { name: 'package', label: 'Package of interest', type: 'select', options: [...sponsorPackages.map((p) => p.title), 'Custom / Not sure'] },
       { name: 'message', label: 'Campaign goals', type: 'textarea', required: true, placeholder: 'Launch timing, target audience, KPIs…' },
@@ -40,10 +40,10 @@ const forms: Record<InquiryTab, { intro: string; submit: string; fields: Field[]
     intro: 'We look for lived experience, expertise and a story India hasn’t heard yet.',
     submit: 'Submit Guest Pitch',
     fields: [
-      { name: 'name', label: 'Your name', type: 'text', required: true, half: true },
-      { name: 'email', label: 'Email', type: 'email', required: true, half: true },
-      { name: 'guest', label: 'Proposed guest', type: 'text', required: true, half: true },
-      { name: 'link', label: 'Profile / work link', type: 'url', half: true, placeholder: 'https://' },
+      { name: 'name', label: 'Your name', type: 'text', required: true, half: true, placeholder: 'e.g. Priya Sharma' },
+      { name: 'email', label: 'Email', type: 'email', required: true, half: true, placeholder: 'name@example.com' },
+      { name: 'guest', label: 'Proposed guest', type: 'text', required: true, half: true, placeholder: 'e.g. Dr. Vikram Sen, Strategic Analyst' },
+      { name: 'link', label: 'Profile / work link', type: 'url', half: true, placeholder: 'https://linkedin.com/in/…' },
       { name: 'message', label: 'Why this guest, why now?', type: 'textarea', required: true, placeholder: 'Their story, expertise and the conversation you imagine…' },
     ],
   },
@@ -51,9 +51,9 @@ const forms: Record<InquiryTab, { intro: string; submit: string; fields: Field[]
     intro: 'Keynotes, panel moderation, event anchoring and media interviews.',
     submit: 'Send Request',
     fields: [
-      { name: 'name', label: 'Your name', type: 'text', required: true, half: true },
-      { name: 'org', label: 'Organisation / Publication', type: 'text', required: true, half: true },
-      { name: 'email', label: 'Email', type: 'email', required: true, half: true },
+      { name: 'name', label: 'Your name', type: 'text', required: true, half: true, placeholder: 'e.g. Rohan Kapoor' },
+      { name: 'org', label: 'Organisation / Publication', type: 'text', required: true, half: true, placeholder: 'e.g. IIM Lucknow / Dainik Jagran' },
+      { name: 'email', label: 'Email', type: 'email', required: true, half: true, placeholder: 'name@organisation.com' },
       { name: 'eventType', label: 'Request type', type: 'select', required: true, half: true, options: inquiry.pressTypes },
       { name: 'date', label: 'Event date (optional)', type: 'date' },
       { name: 'message', label: 'Details', type: 'textarea', required: true, placeholder: 'Event, audience, format, location…' },
@@ -199,9 +199,9 @@ export function Inquiry({ tab, onTab }: { tab: InquiryTab; onTab: (t: InquiryTab
                   role="status"
                 >
                   <SuccessCheck />
-                  <h3 className="mt-6 font-serif text-2xl font-bold text-ink">Thank you — message received.</h3>
+                  <h3 className="mt-6 font-serif text-2xl font-bold text-ink">Thank you — your details look great.</h3>
                   <p className="mt-2 max-w-sm text-sm text-muted">
-                    The team will get back to you within 24 hours at the email you shared. For anything urgent, write to{' '}
+                    This site is in preview, so the form doesn’t deliver messages yet. To reach the team today, email{' '}
                     <a href={`mailto:${brand.email}`} className="text-gold hover:underline">
                       {brand.email}
                     </a>
@@ -297,6 +297,13 @@ export function Inquiry({ tab, onTab }: { tab: InquiryTab; onTab: (t: InquiryTab
                   >
                     {form.submit} <Send className="size-4" />
                   </button>
+                  <p className="mt-4 text-xs leading-relaxed text-white/45">
+                    Preview mode: this form isn’t connected to an inbox yet. For a guaranteed reply, email{' '}
+                    <a href={`mailto:${brand.email}`} className="font-semibold text-gold underline-offset-4 hover:underline">
+                      {brand.email}
+                    </a>{' '}
+                    directly.
+                  </p>
                 </motion.form>
               )}
             </AnimatePresence>

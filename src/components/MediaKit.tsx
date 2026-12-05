@@ -45,7 +45,7 @@ export function MediaKit({ onOpenKit }: { onOpenKit: () => void }) {
                         className="h-full rounded-full bg-gradient-to-r from-crimson to-gold"
                         initial={{ width: 0 }}
                         whileInView={{ width: `${a.value}%` }}
-                        viewport={{ once: true }}
+                        viewport={{ once: true, amount: 0, margin: '200px 0px 200px 0px' }}
                         transition={{ duration: 1.4, delay: 0.2 + i * 0.15, ease: [0.22, 1, 0.36, 1] }}
                       />
                     </div>
