@@ -281,39 +281,47 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
 
         {/* Campaign planner */}
         <Reveal className="mt-5">
-          <div className="grid gap-5 rounded-3xl border border-crimson/30 bg-gradient-to-br from-crimson/15 via-charcoal to-charcoal p-5 sm:p-8 lg:grid-cols-[1.3fr_1fr] lg:gap-8">
+          {/* Phones: goal and duration are one-row three-way switches, formats a swipe row and
+              the plan a 2x2 grid, so the whole planner fits one screen. From sm up: unchanged. */}
+          <div className="grid gap-4 rounded-3xl border border-crimson/30 bg-gradient-to-br from-crimson/15 via-charcoal to-charcoal p-4 sm:gap-5 sm:p-8 lg:grid-cols-[1.3fr_1fr] lg:gap-8">
             <div className="min-w-0">
-              <h3 className="font-serif text-2xl font-bold text-ink">Plan your campaign in 30 seconds</h3>
+              <h3 className="font-serif text-xl font-bold text-ink sm:text-2xl">Plan your campaign in 30 seconds</h3>
 
-              <fieldset className="mt-6">
+              <fieldset className="mt-4 sm:mt-6">
                 <legend className="text-xs font-semibold text-ink/80">Main goal</legend>
-                <div className="mt-2 flex flex-wrap gap-2">
+                <div className="mt-2 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
                   {campaignGoals.map((g) => (
-                    <button key={g.key} type="button" aria-pressed={goal === g.key} onClick={() => setGoal(g.key)} className={pill(goal === g.key)} title={g.hint}>
-                      {g.label}
+                    <button key={g.key} type="button" aria-pressed={goal === g.key} onClick={() => setGoal(g.key)} className={`${pill(goal === g.key)} max-sm:justify-center max-sm:px-1.5 max-sm:text-xs`} title={g.hint}>
+                      <span className="sm:hidden">{g.key === 'action' ? 'Leads' : g.label}</span>
+                      <span className="hidden sm:inline">{g.label}</span>
                     </button>
                   ))}
                 </div>
               </fieldset>
 
-              <fieldset className="mt-5">
+              <fieldset className="mt-4 sm:mt-5">
                 <legend className="text-xs font-semibold text-ink/80">Duration</legend>
-                <div className="mt-2 flex flex-wrap gap-2">
+                <div className="mt-2 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
                   {campaignDurations.map((d) => (
-                    <button key={d.key} type="button" aria-pressed={duration === d.key} onClick={() => setDuration(d.key)} className={pill(duration === d.key)}>
-                      <CalendarRange className="size-3.5" /> {d.label}
+                    <button key={d.key} type="button" aria-pressed={duration === d.key} onClick={() => setDuration(d.key)} className={`${pill(duration === d.key)} max-sm:justify-center max-sm:px-1.5 max-sm:text-xs`}>
+                      <CalendarRange className="hidden size-3.5 sm:block" />
+                      <span className="sm:hidden">{d.key === 'pilot' ? '1-mo pilot' : d.key === 'quarter' ? 'Quarter' : 'Half-year'}</span>
+                      <span className="hidden sm:inline">{d.label}</span>
                     </button>
                   ))}
                 </div>
               </fieldset>
 
-              <fieldset className="mt-5">
-                <legend className="text-xs font-semibold text-ink/80">Formats (pick any)</legend>
-                <div className="mt-2 flex flex-wrap gap-2">
+              <fieldset className="mt-4 sm:mt-5">
+                <legend className="text-xs font-semibold text-ink/80">
+                  Formats (pick any)
+                  <span className="font-normal text-muted sm:hidden"> · {formats.length} picked, swipe for more</span>
+                </legend>
+                <div className="chip-rail no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
                   {campaignFormats.map((f) => {
                     const on = formats.includes(f)
                     return (
-                      <button key={f} type="button" aria-pressed={on} onClick={() => toggleFormat(f)} className={pill(on)}>
+                      <button key={f} type="button" aria-pressed={on} onClick={() => toggleFormat(f)} className={`shrink-0 whitespace-nowrap ${pill(on)}`}>
                         {on && <Check className="size-3.5" />} {f}
                       </button>
                     )
@@ -322,22 +330,22 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
               </fieldset>
             </div>
 
-            <div className="flex min-w-0 flex-col rounded-2xl border border-white/10 bg-obsidian/70 p-5">
+            <div className="flex min-w-0 flex-col rounded-2xl border border-white/10 bg-obsidian/70 p-4 sm:p-5">
               <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Your plan</p>
-              <dl className="mt-3 space-y-2.5 text-sm">
+              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:block sm:space-y-2.5">
                 {[
                   ['Category', cat.short],
                   ['Goal', goalInfo.label],
                   ['Duration', dur.label],
                   ['Formats', formats.length ? `${formats.length} selected` : 'Open to recommendation'],
                 ].map(([k, val]) => (
-                  <div key={k} className="flex justify-between gap-4">
-                    <dt className="text-muted">{k}</dt>
-                    <dd className="text-right font-semibold text-ink">{val}</dd>
+                  <div key={k} className="min-w-0 sm:flex sm:justify-between sm:gap-4">
+                    <dt className="text-[11px] text-muted sm:text-sm">{k}</dt>
+                    <dd className="truncate font-semibold text-ink sm:text-right">{val}</dd>
                   </div>
                 ))}
               </dl>
-              <div className="mt-4 border-t border-white/10 pt-4">
+              <div className="mt-3 border-t border-white/10 pt-3 sm:mt-4 sm:pt-4">
                 <p className="text-xs text-muted">Indicative investment</p>
                 <p className="font-serif text-2xl font-bold text-gold">{investment}</p>
               </div>
@@ -351,7 +359,7 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
                     message: planText,
                   })
                 }
-                className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 liquid-press rounded-full bg-crimson px-5 text-sm font-semibold text-white transition hover:bg-crimson-hover"
+                className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 liquid-press rounded-full bg-crimson px-5 text-sm font-semibold text-white transition hover:bg-crimson-hover sm:mt-5"
               >
                 Send This Plan to Nidhi’s Team <ArrowRight className="size-4" />
               </button>
