@@ -3,7 +3,7 @@
 Cinematic, broadcast-grade concept site for **The Nidhi Show** by Nidhi Vasandani.
 React + Vite + TypeScript, Tailwind CSS v4, Framer Motion, Lucide.
 
-**Live:** https://abhi-vyakti.github.io/The-Nidhi-Show---CC/
+**Live:** https://abhi-vyakti.github.io/the-nidhi-show/
 
 ## Editing content
 Every piece of copy, metric, episode (YouTube ID, chapters, takeaways), sponsor package,
@@ -31,7 +31,7 @@ npm run preview  # serve dist/
 
 ## Deploy
 `vite.config.ts` uses `base: './'`, so the same build works locally and under
-`/The-Nidhi-Show---CC/`. Pushing to `main` runs `.github/workflows/deploy.yml`, which builds
+`/the-nidhi-show/`. Pushing to `main` runs `.github/workflows/deploy.yml`, which builds
 and publishes `dist/` to GitHub Pages (Settings → Pages → Source: **GitHub Actions**).
 
 ---

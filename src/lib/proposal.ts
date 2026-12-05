@@ -2,7 +2,7 @@ import { getBrandCategory, type BrandCategory } from '../data/brandDeals'
 
 /**
  * Personalised proposal mode. A link like
- *   https://abhi-vyakti.github.io/The-Nidhi-Show---CC/?for=Acme%20Health&cat=health
+ *   https://abhi-vyakti.github.io/the-nidhi-show/?for=Acme%20Health&cat=health
  * turns the site into a proposal "prepared for Acme Health": a banner names the brand, the
  * brand-fit section opens on their category, and the inquiry form is pre-filled.
  */
