@@ -112,7 +112,25 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
   const form = forms[tab]
   const v = values[tab]
   const hasBackend = Boolean(FORMSPREE_ENDPOINT)
-  const shield = useTurnstile(hasBackend ? TURNSTILE_SITE_KEY : '')
+  const shield = useTurnstile(hasBackend ? TURNSTILE_SITE_KEY : '', 'always')
+  // Show the Cloudflare check as soon as the form comes near the screen, not on the first
+  // keystroke, so every visitor sees it before they send.
+  const { enabled: shieldOn, arm: armShield } = shield
+  useEffect(() => {
+    const el = document.getElementById('inquiry')
+    if (!shieldOn || !el) return
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          armShield()
+          io.disconnect()
+        }
+      },
+      { rootMargin: '400px 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [shieldOn, armShield])
 
   const set = (name: string, value: string) => {
     setValues((prev) => ({ ...prev, [tab]: { ...prev[tab], [name]: value } }))
@@ -399,7 +417,7 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
                       <ShieldCheck className="size-3.5 shrink-0 text-emerald-400/80" />
                       {shield.state === 'error'
                         ? 'The spam check didn’t load. You can still send your brief by email.'
-                        : 'Spam-protected by Cloudflare Turnstile. No puzzles for most visitors.'}
+                        : 'Spam-protected by Cloudflare Turnstile. Most visitors pass without a puzzle.'}
                     </p>
                   )}
                   {!hasBackend && (

@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 /**
  * Spam protection for the site's forms:
- *  - Cloudflare Turnstile (privacy-friendly CAPTCHA). Runs invisibly and only shows a
- *    checkbox when Cloudflare is unsure about the visitor. Formspree verifies the token
- *    server-side with your Turnstile secret key.
+ *  - Cloudflare Turnstile (privacy-friendly CAPTCHA). The contact form shows the widget
+ *    every time (appearance 'always': "Verifying…" then "Success!", with a checkbox only
+ *    when Cloudflare is unsure); the newsletter keeps it hidden unless a checkbox is needed.
+ *    Formspree verifies the token server-side with your Turnstile secret key.
  *  - A honeypot field (`_gotcha`) that humans never see; anything filled in it is a bot.
  */
 
@@ -52,14 +53,18 @@ function loadTurnstile(): Promise<void> {
   return scriptPromise
 }
 
+type Appearance = NonNullable<TurnstileOptions['appearance']>
+
 function TurnstileWidget({
   siteKey,
+  appearance,
   onToken,
   onExpire,
   onError,
   onInteractive,
 }: {
   siteKey: string
+  appearance: Appearance
   onToken: (t: string) => void
   onExpire: () => void
   onError: () => void
@@ -80,7 +85,7 @@ function TurnstileWidget({
           sitekey: siteKey,
           theme: 'dark',
           size: 'flexible',
-          appearance: 'interaction-only',
+          appearance,
           callback: (t) => cb.current.onToken(t),
           'expired-callback': () => cb.current.onExpire(),
           'timeout-callback': () => cb.current.onExpire(),
@@ -94,9 +99,9 @@ function TurnstileWidget({
       cancelled = true
       if (id && window.turnstile) window.turnstile.remove(id)
     }
-  }, [siteKey])
+  }, [siteKey, appearance])
 
-  return <div ref={ref} className="min-w-0" />
+  return <div ref={ref} className={`min-w-0 ${appearance === 'always' ? 'mt-5 min-h-[65px]' : ''}`} />
 }
 
 export type ShieldState = 'off' | 'idle' | 'pending' | 'challenge' | 'ready' | 'error'
@@ -113,7 +118,7 @@ const TOKEN_TIMEOUT_MS = 30_000
  * fetched for people who actually start typing. `getToken()` resolves with a fresh token,
  * or null if verification is unavailable (blocked script, network error, timeout).
  */
-export function useTurnstile(siteKey: string) {
+export function useTurnstile(siteKey: string, appearance: Appearance = 'interaction-only') {
   const enabled = Boolean(siteKey)
   const [armed, setArmed] = useState(false)
   const [state, setState] = useState<ShieldState>(enabled ? 'idle' : 'off')
@@ -168,6 +173,7 @@ export function useTurnstile(siteKey: string) {
       <TurnstileWidget
         key={nonce}
         siteKey={siteKey}
+        appearance={appearance}
         onToken={(t) => {
           token.current = t
           failed.current = false
