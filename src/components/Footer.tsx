@@ -128,7 +128,7 @@ function BriefingClub() {
                       disabled={status === 'sending' || status === 'verifying'}
                       className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-crimson px-6 text-base font-semibold text-white transition hover:bg-crimson-hover disabled:opacity-70 sm:text-sm"
                     >
-                      {status === 'verifying' ? 'Verifying…' : status === 'sending' ? 'Joining…' : 'Join the Club'} <ArrowRight className="size-4" />
+                      {status === 'verifying' ? (shield.state === 'challenge' ? 'Tick the box below' : 'Verifying…') : status === 'sending' ? 'Joining…' : 'Join the Club'} <ArrowRight className="size-4" />
                     </button>
                   </div>
 

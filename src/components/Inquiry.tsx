@@ -394,7 +394,7 @@ export function Inquiry({ tab, onTab }: { tab: InquiryTab; onTab: (t: InquiryTab
                     disabled={current === 'sending' || current === 'verifying'}
                     className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-crimson px-6 text-base font-semibold text-white shadow-[0_12px_40px_-12px_rgba(200,16,46,0.9)] transition hover:bg-crimson-hover disabled:opacity-70 sm:w-auto sm:text-sm"
                   >
-                    {current === 'verifying' ? 'Verifying…' : current === 'sending' ? 'Sending…' : hasBackend ? form.send : form.prepare} <Send className="size-4" />
+                    {current === 'verifying' ? (shield.state === 'challenge' ? 'Tick “Verify you are human” above' : 'Verifying…') : current === 'sending' ? 'Sending…' : hasBackend ? form.send : form.prepare} <Send className="size-4" />
                   </button>
                   {hasBackend && shield.enabled && (
                     <p className="mt-3 flex items-center gap-1.5 text-xs text-white/50">

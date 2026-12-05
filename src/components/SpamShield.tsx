@@ -17,6 +17,8 @@ type TurnstileOptions = {
   'expired-callback'?: () => void
   'error-callback'?: () => void
   'timeout-callback'?: () => void
+  'before-interactive-callback'?: () => void
+  'after-interactive-callback'?: () => void
 }
 
 declare global {
@@ -55,16 +57,18 @@ function TurnstileWidget({
   onToken,
   onExpire,
   onError,
+  onInteractive,
 }: {
   siteKey: string
   onToken: (t: string) => void
   onExpire: () => void
   onError: () => void
+  onInteractive: (shown: boolean) => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
   // Keep the latest callbacks without re-rendering the widget.
-  const cb = useRef({ onToken, onExpire, onError })
-  cb.current = { onToken, onExpire, onError }
+  const cb = useRef({ onToken, onExpire, onError, onInteractive })
+  cb.current = { onToken, onExpire, onError, onInteractive }
 
   useEffect(() => {
     let id: string | null = null
@@ -81,6 +85,8 @@ function TurnstileWidget({
           'expired-callback': () => cb.current.onExpire(),
           'timeout-callback': () => cb.current.onExpire(),
           'error-callback': () => cb.current.onError(),
+          'before-interactive-callback': () => cb.current.onInteractive(true),
+          'after-interactive-callback': () => cb.current.onInteractive(false),
         })
       })
       .catch(() => !cancelled && cb.current.onError())
@@ -93,9 +99,13 @@ function TurnstileWidget({
   return <div ref={ref} className="min-w-0" />
 }
 
-export type ShieldState = 'off' | 'idle' | 'pending' | 'ready' | 'error'
+export type ShieldState = 'off' | 'idle' | 'pending' | 'challenge' | 'ready' | 'error'
 
-/** Longest we wait for a token before falling back to the email hand-off. */
+/**
+ * Longest we wait for a token before falling back to the email hand-off. The clock is
+ * paused while Cloudflare shows its "Verify you are human" checkbox, so a real visitor
+ * is never cut off mid-challenge.
+ */
 const TOKEN_TIMEOUT_MS = 30_000
 
 /**
@@ -110,6 +120,7 @@ export function useTurnstile(siteKey: string) {
   const [nonce, setNonce] = useState(0)
   const token = useRef<string | null>(null)
   const failed = useRef(false)
+  const challenge = useRef(false)
   const waiters = useRef<((t: string | null) => void)[]>([])
 
   const settle = (t: string | null) => waiters.current.splice(0).forEach((w) => w(t))
@@ -126,10 +137,14 @@ export function useTurnstile(siteKey: string) {
     if (token.current) return Promise.resolve(token.current)
     if (failed.current) return Promise.resolve(null)
     return new Promise((resolve) => {
-      const timer = setTimeout(() => {
+      let timer: ReturnType<typeof setTimeout>
+      const tick = () => {
+        // Visitor is looking at the checkbox: keep waiting for them.
+        if (challenge.current) return (timer = setTimeout(tick, TOKEN_TIMEOUT_MS))
         waiters.current = waiters.current.filter((w) => w !== done)
         resolve(null)
-      }, TOKEN_TIMEOUT_MS)
+      }
+      timer = setTimeout(tick, TOKEN_TIMEOUT_MS)
       const done = (t: string | null) => {
         clearTimeout(timer)
         resolve(t)
@@ -143,6 +158,7 @@ export function useTurnstile(siteKey: string) {
     if (!enabled) return
     token.current = null
     failed.current = false
+    challenge.current = false
     setState('pending')
     setNonce((n) => n + 1)
   }, [enabled])
@@ -155,8 +171,14 @@ export function useTurnstile(siteKey: string) {
         onToken={(t) => {
           token.current = t
           failed.current = false
+          challenge.current = false
           setState('ready')
           settle(t)
+        }}
+        onInteractive={(shown) => {
+          challenge.current = shown
+          if (shown) setState('challenge')
+          else if (!token.current) setState('pending')
         }}
         onExpire={() => {
           token.current = null
@@ -165,6 +187,7 @@ export function useTurnstile(siteKey: string) {
         onError={() => {
           token.current = null
           failed.current = true
+          challenge.current = false
           setState('error')
           settle(null)
         }}
