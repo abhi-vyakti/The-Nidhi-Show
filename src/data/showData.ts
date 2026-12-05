@@ -161,6 +161,7 @@ export const metrics = [
 
 // Real guests from the podcast playlist (audited Dec 2026), shown in the trust strip.
 export const featuredGuests = [
+  'Anita Advani',
   'Shankaracharya Avimukteshwaranand',
   'Sudha Chandran',
   'Dr. Subramanian Swamy',
@@ -270,6 +271,25 @@ export const categories: ('All' | Category)[] = [
 // Episodes without published chapters keep an empty list, so nothing is invented.
 // REPLACE: refresh the view-count badges whenever the numbers grow.
 export const episodes: Episode[] = [
+  // ── Newest upload (5 Dec 2026), shown first. Move it into view order once it has a week of views. ──
+  {
+    id: '99CZ6ARY20M',
+    type: 'podcast',
+    title: 'Rajesh Khanna’s Wife? Anita Advani Makes Her Case',
+    guest: 'Anita Advani',
+    category: 'Culture & Cinema',
+    duration: '1:29:40',
+    badge: 'New · 5 Dec',
+    track: 'untold-stories',
+    summary:
+      'Anita Advani says she was in a relationship with Rajesh Khanna in the last years of his life. Nidhi puts the hard questions to her: why she sought the status of his wife when Dimple Kapadia was married to him, why the Supreme Court reportedly called her petition “luxury litigation”, and why she turned down a settlement with the Khanna family.',
+    keyTakeaways: [
+      'Her account of the relationship, and why she went to court over it.',
+      'The settlement she says she refused, and the mangalsutra and sindoor controversy.',
+      'Whether she holds recordings of Kaka that have never been made public.',
+    ],
+    chapters: [],
+  },
   // ── The Nidhi Show — flagship podcasts (ordered by views) ──
   {
     id: 'In8BIRxJEyQ',

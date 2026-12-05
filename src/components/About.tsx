@@ -9,16 +9,21 @@ const chapters = story.chapters
 const N = chapters.length
 
 const pad = (n: number) => String(n).padStart(2, '0')
-const timecode = (s: number) => {
+/** 0:30, 12:05, 1:16:19: the way a runtime is written on YouTube. */
+const runtime = (s: number) => {
   const t = Math.round(s)
-  return `${pad(Math.floor(t / 3600))}:${pad(Math.floor((t % 3600) / 60))}:${pad(t % 60)}`
+  const h = Math.floor(t / 3600)
+  const m = Math.floor((t % 3600) / 60)
+  return h ? `${h}:${pad(m)}:${pad(t % 60)}` : `${m}:${pad(t % 60)}`
 }
+/** Share of the episode bar a 30-second soundbite takes up (about 0.7%). */
+const SOUNDBITE_SHARE = story.startSeconds / story.endSeconds
 
 /**
  * About Nidhi, then her story as four clips on an edit timeline, then a fork for brands and
  * guests. Nothing pins or hijacks the scroll: the clip bars fill as the timeline passes
- * through the viewport, and the timecode runs once from 00:00:30 (a TV soundbite) to
- * 01:16:19 (her most-watched episode) when it comes into view.
+ * through the viewport. Above it, two bars compare a 30-second TV soundbite with her
+ * most-watched episode; the episode bar grows and its runtime counts up to 1:16:19.
  */
 export function About() {
   return (
@@ -64,7 +69,8 @@ function StoryTimeline() {
   const reduce = useReducedMotion()
   const inView = useInView(ref, { once: true, margin: '0px 0px -30% 0px' })
   const seconds = useMotionValue(story.startSeconds)
-  const tc = useTransform(seconds, timecode)
+  const tc = useTransform(seconds, runtime)
+  const episodeBar = useTransform(seconds, [story.startSeconds, story.endSeconds], [SOUNDBITE_SHARE, 1])
   // Clip bars fill while the timeline travels from the lower part of the screen to the middle.
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.9', 'end 0.55'] })
 
@@ -80,13 +86,24 @@ function StoryTimeline() {
 
   return (
     <div ref={ref} id="story" className="mt-14 scroll-mt-24 sm:mt-20">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-10">
         <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-gold/90">The story so far</h3>
-        <p className="font-mono text-xs tabular-nums text-muted">
-          <span className="text-white/40">TC </span>
-          <motion.span className="text-ink">{tc}</motion.span>
-          <span className="ml-2 hidden sm:inline">from a 30-second soundbite to a 76-minute conversation</span>
-        </p>
+        {/* Airtime, to scale: what TV gave a guest vs. what Nidhi gave her most-watched one. */}
+        <dl className="grid w-full max-w-md grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 text-xs sm:text-sm">
+          <dt className="text-muted">A TV news soundbite</dt>
+          <dd aria-hidden className="h-1.5 rounded-full bg-white/10">
+            <span className="block h-full w-[3px] rounded-full bg-crimson" />
+          </dd>
+          <dd className="text-right font-mono tabular-nums text-muted">0:30</dd>
+
+          <dt className="text-ink">Her most-watched episode</dt>
+          <dd aria-hidden className="h-1.5 overflow-hidden rounded-full bg-white/10">
+            <motion.span className="block h-full origin-left rounded-full bg-gold" style={{ scaleX: episodeBar }} />
+          </dd>
+          <dd className="text-right font-mono tabular-nums text-ink">
+            <motion.span>{tc}</motion.span>
+          </dd>
+        </dl>
       </div>
 
       <ol className="mt-4 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
