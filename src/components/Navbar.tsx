@@ -20,9 +20,9 @@ export function Wordmark({ className = '' }: { className?: string }) {
   )
 }
 
-const SPY_SECTIONS = ['content-hub', 'about', 'media-kit', 'brand-fit', 'how-it-works', 'inquiry'] as const
-/** Brand sections all light up the "For Brands" (#media-kit) link. */
-const SPY_ALIAS: Record<string, string> = { 'brand-fit': 'media-kit', 'how-it-works': 'media-kit' }
+const SPY_SECTIONS = ['content-hub', 'about', 'brand-fit', 'media-kit', 'how-it-works', 'guests', 'inquiry'] as const
+/** Brand sections all light up the "For Brands" (#brand-fit) link. */
+const SPY_ALIAS: Record<string, string> = { 'media-kit': 'brand-fit', 'how-it-works': 'brand-fit' }
 type SpySection = (typeof SPY_SECTIONS)[number] | null
 
 /** Scroll-spy: the section crossing the middle band of the viewport is "current". */

@@ -73,7 +73,7 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <Reveal className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <SectionEyebrow>Proof</SectionEyebrow>
+            <SectionEyebrow>For brands</SectionEyebrow>
             <h2 className="mt-4 max-w-3xl font-serif text-4xl font-bold leading-tight text-ink sm:text-5xl">
               {brandName ? (
                 <>

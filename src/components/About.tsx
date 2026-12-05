@@ -1,13 +1,31 @@
-import { about } from '../data/showData'
+import { animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion'
+import { ArrowRight, Megaphone, Mic } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { about, story, workWith } from '../data/showData'
+import { scrollToId } from '../lib/scroll'
 import { Reveal, SectionEyebrow } from './Reveal'
 
+const chapters = story.chapters
+const N = chapters.length
+
+const pad = (n: number) => String(n).padStart(2, '0')
+const timecode = (s: number) => {
+  const t = Math.round(s)
+  return `${pad(Math.floor(t / 3600))}:${pad(Math.floor((t % 3600) / 60))}:${pad(t % 60)}`
+}
+
+/**
+ * About Nidhi, then her story as four clips on an edit timeline, then a fork for brands and
+ * guests. Nothing pins or hijacks the scroll: the clip bars fill as the timeline passes
+ * through the viewport, and the timecode runs once from 00:00:30 (a TV soundbite) to
+ * 01:16:19 (her most-watched episode) when it comes into view.
+ */
 export function About() {
   return (
     <section id="about" className="relative scroll-mt-20 overflow-hidden border-t border-white/10 py-14 sm:scroll-mt-24 sm:py-20">
-      <div className="relative mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-        {/* Left: her own line + then / now */}
-        <div className="flex min-w-0 flex-col gap-10">
-          <Reveal>
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <Reveal className="min-w-0">
             <SectionEyebrow>About Nidhi</SectionEyebrow>
             <blockquote className="mt-6 border-l-2 border-crimson pl-5">
               <p className="font-serif text-4xl font-bold leading-[1.1] text-ink sm:text-5xl">{about.pullQuote}</p>
@@ -18,54 +36,134 @@ export function About() {
             </blockquote>
           </Reveal>
 
-          <Reveal delay={0.1}>
-            <dl className="grid overflow-hidden rounded-2xl border border-white/10 sm:grid-cols-2">
-              {([
-                ['Then', about.then],
-                ['Now', about.now],
-              ] as const).map(([label, items], i) => (
-                <div key={label} className={`p-5 sm:p-6 ${i === 1 ? 'border-t border-white/10 bg-white/[0.03] sm:border-l sm:border-t-0' : ''}`}>
-                  <dt className="text-xs font-semibold uppercase tracking-wider text-gold">{label}</dt>
-                  <dd className="mt-3">
-                    <ul className="space-y-2 text-sm leading-relaxed text-ink/85">
-                      {items.map((t) => (
-                        <li key={t}>{t}</li>
-                      ))}
-                    </ul>
-                  </dd>
-                </div>
+          <div className="min-w-0">
+            <Reveal>
+              <h2 className="font-serif text-3xl font-bold leading-tight text-ink sm:text-4xl">
+                Twenty years of reading the news. Now she gets to ask the follow-up.
+              </h2>
+            </Reveal>
+            <div className="mt-6 space-y-4 text-base leading-relaxed text-muted">
+              {about.bio.map((p, i) => (
+                <Reveal key={i} delay={0.05 * i}>
+                  <p>{p}</p>
+                </Reveal>
               ))}
-            </dl>
-          </Reveal>
-        </div>
-
-        {/* Right: bio */}
-        <div className="min-w-0">
-          <Reveal>
-            <h2 className="font-serif text-4xl font-bold leading-tight text-ink sm:text-5xl">
-              Twenty years of reading the news. Now she gets to ask the follow-up.
-            </h2>
-          </Reveal>
-          <div className="mt-8 space-y-5 text-base leading-relaxed text-muted sm:text-lg">
-            {about.bio.map((p, i) => (
-              <Reveal key={i} delay={0.05 * i}>
-                <p>{p}</p>
-              </Reveal>
-            ))}
-          </div>
-
-          <div className="mt-10 grid gap-4 sm:grid-cols-3">
-            {about.pillars.map((p, i) => (
-              <Reveal key={p.title} delay={0.08 * i}>
-                <div className="h-full border-t border-white/15 pt-4">
-                  <h3 className="font-serif text-lg font-bold text-ink">{p.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{p.body}</p>
-                </div>
-              </Reveal>
-            ))}
+            </div>
           </div>
         </div>
+
+        <StoryTimeline />
+        <WorkWith />
       </div>
     </section>
+  )
+}
+
+function StoryTimeline() {
+  const ref = useRef<HTMLDivElement>(null)
+  const reduce = useReducedMotion()
+  const inView = useInView(ref, { once: true, margin: '0px 0px -30% 0px' })
+  const seconds = useMotionValue(story.startSeconds)
+  const tc = useTransform(seconds, timecode)
+  // Clip bars fill while the timeline travels from the lower part of the screen to the middle.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.9', 'end 0.55'] })
+
+  useEffect(() => {
+    if (!inView) return
+    if (reduce) {
+      seconds.set(story.endSeconds)
+      return
+    }
+    const controls = animate(seconds, story.endSeconds, { duration: 2.6, ease: [0.3, 0, 0.2, 1] })
+    return () => controls.stop()
+  }, [inView, reduce, seconds])
+
+  return (
+    <div ref={ref} id="story" className="mt-14 scroll-mt-24 sm:mt-20">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-gold/90">The story so far</h3>
+        <p className="font-mono text-xs tabular-nums text-muted">
+          <span className="text-white/40">TC </span>
+          <motion.span className="text-ink">{tc}</motion.span>
+          <span className="ml-2 hidden sm:inline">from a 30-second soundbite to a 76-minute conversation</span>
+        </p>
+      </div>
+
+      <ol className="mt-4 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+        {chapters.map((c, i) => (
+          <Clip key={c.label} index={i} chapter={c} progress={scrollYProgress} reduce={!!reduce} />
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+function Clip({
+  index,
+  chapter: c,
+  progress,
+  reduce,
+}: {
+  index: number
+  chapter: (typeof chapters)[number]
+  progress: MotionValue<number>
+  reduce: boolean
+}) {
+  const fill = useTransform(progress, [index / N, (index + 1) / N], [0, 1])
+  return (
+    <motion.li
+      initial={reduce ? false : { opacity: 1, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.4 }}
+      transition={{ duration: 0.5, delay: 0.08 * index, ease: [0.22, 1, 0.36, 1] }}
+      className="flex min-w-0 flex-col bg-obsidian p-5 sm:p-6"
+    >
+      {/* The clip on the edit track */}
+      <span aria-hidden className="relative block h-1.5 overflow-hidden rounded-sm bg-white/10">
+        <motion.span className="absolute inset-0 origin-left bg-gold" style={{ scaleX: reduce ? 1 : fill }} />
+      </span>
+      <p className="mt-3 text-xs text-muted">{c.label}</p>
+
+      <p className="mt-5 font-serif text-5xl font-bold leading-none text-ink tabular-nums">{c.stat}</p>
+      <p className="mt-1.5 text-sm text-muted">{c.statLabel}</p>
+
+      <h4 className="mt-6 font-serif text-xl font-bold leading-snug text-ink">{c.title}</h4>
+      <p className="mt-2 text-sm leading-relaxed text-muted">{c.body}</p>
+    </motion.li>
+  )
+}
+
+/** End of the story: send brands to the proof, guests to the guest brief. */
+function WorkWith() {
+  const icons = { brands: Megaphone, guests: Mic }
+  const target = { brands: 'brand-fit', guests: 'guests' }
+  return (
+    <div className="mt-6 grid gap-4 md:grid-cols-2">
+      {workWith.map((w, i) => {
+        const Icon = icons[w.key]
+        return (
+          <Reveal key={w.key} delay={0.08 * i} className="h-full">
+            <a
+              href={`#${target[w.key]}`}
+              onClick={(e) => {
+                e.preventDefault()
+                scrollToId(target[w.key])
+              }}
+              className="group flex h-full flex-col rounded-2xl border border-white/10 bg-charcoal/60 p-6 transition hover:border-gold/50 sm:p-7"
+            >
+              <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold/90">
+                <Icon className="size-4" /> {w.label}
+              </span>
+              <span className="mt-3 block font-serif text-2xl font-bold text-ink sm:text-3xl">{w.title}</span>
+              <span className="mt-2 block max-w-lg text-sm leading-relaxed text-muted sm:text-base">{w.body}</span>
+              <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-ink transition group-hover:text-gold">
+                {w.cta}
+                <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+              </span>
+            </a>
+          </Reveal>
+        )
+      })}
+    </div>
   )
 }

@@ -27,7 +27,7 @@ export function MediaKit({ onOpenKit }: { onOpenKit: () => void }) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <Reveal className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <SectionEyebrow>For Brands</SectionEyebrow>
+            <SectionEyebrow>Packages</SectionEyebrow>
             <h2 className="mt-4 max-w-2xl font-serif text-4xl font-bold leading-tight text-ink sm:text-5xl">
               One sponsor per category. Read by a voice India already trusts.
             </h2>

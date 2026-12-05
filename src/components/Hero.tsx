@@ -9,7 +9,7 @@ const heroChannels = activePlatforms.filter((p) => p.key !== 'facebook-profile')
 
 type Props = {
   onWatchFeatured: () => void
-  onSponsor: () => void
+  onWorkWith: () => void
 }
 
 /**
@@ -17,7 +17,7 @@ type Props = {
  * fade-ins that leave a half-blank screen on mobile. Only the portrait gets a subtle
  * (opacity-1) scale settle.
  */
-export function Hero({ onWatchFeatured, onSponsor }: Props) {
+export function Hero({ onWatchFeatured, onWorkWith }: Props) {
   const featured = findEpisode(hero.featuredEpisodeId)!
   // A beat after the headline lands, "30 seconds." is struck through in crimson: the
   // soundbite era crossed out. As the visitor scrolls on, the portrait drifts up a touch.
@@ -73,7 +73,7 @@ export function Hero({ onWatchFeatured, onSponsor }: Props) {
             </button>
             <button
               type="button"
-              onClick={onSponsor}
+              onClick={onWorkWith}
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 px-7 py-3.5 text-base font-semibold text-ink transition hover:border-gold/60 hover:text-gold"
             >
               {hero.secondaryCta}

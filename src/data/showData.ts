@@ -139,7 +139,7 @@ export const hero = {
   subheadline:
     'For twenty years Nidhi Vasandani anchored the news on TV9 Bharatvarsh, Republic Bharat, ABP News and Zee News. Now she sits down with Shankaracharyas, Bollywood legends, investigators and people you have never heard of, and lets them finish.',
   primaryCta: 'Watch the #1 Episode',
-  secondaryCta: 'Sponsor or Pitch a Guest',
+  secondaryCta: 'Work with Nidhi',
   portraitPill: '3M+ followers · Noida', // YouTube + Instagram + both Facebook accounts
   featuredEpisodeId: 'In8BIRxJEyQ', // the channel's most-watched podcast: the portrait card + primary button
   featuredLabel: 'Most-watched podcast · 549K+ views',
@@ -780,26 +780,52 @@ export const about = {
   // Nidhi's own line, from her Instagram and Facebook bios.
   pullQuote: 'Human before everything else.',
   pullQuoteHindi: 'इंसान पहले, बाकी सब बाद में',
-  // Facts for the "then / now" card, from her verified Facebook profile and the channel.
-  then: ['Deputy Editor & anchor, TV9 Bharatvarsh', 'Republic Bharat, ABP News, Zee News', 'India News & NewsX', 'From Bhopal'],
-  now: ['The Nidhi Show: 120+ long-form episodes', 'Nidhi Explained: one story, five minutes', '3M+ followers, 137M+ YouTube views', 'Based in Noida'],
   bio: [
     'Originally from Bhopal, Nidhi Vasandani has spent more than twenty years as one of the steady faces of Hindi television news. As a Deputy News Editor and Senior Anchor she has led prime-time bulletins, breaking-news marathons and election nights across TV9 Bharatvarsh, Republic Bharat, ABP News, Zee News, India News / NewsX and Sahara Samay.',
     'In 2026 she stepped away from the studio desk to go fully independent, founding The Nidhi Show: a long-form Hindi and Hinglish podcast about real human stories, struggles and emotions, now more than 120 episodes in. Alongside it, Nidhi Explained decodes the day’s biggest stories in five minutes or less.',
     'Shankaracharyas and Bollywood legends, Padma Shri doctors and Kargil veterans, investigators and people who have simply lived through a lot: each gets the time to tell the story in their own words, in the language they think in.',
   ],
-  pillars: [
+}
+
+// The fork at the end of the story: where brands and guests go next.
+export const workWith = [
+  {
+    key: 'brands' as const,
+    label: 'For brands',
+    title: 'Put your brand inside the hour.',
+    body: 'A TV ad gets 30 seconds of someone reaching for the remote. Here your message is read by the anchor people chose to spend an hour with.',
+    cta: 'See the reach and packages',
+  },
+  {
+    key: 'guests' as const,
+    label: 'For guests',
+    title: 'Tell your story without the clock.',
+    body: 'No panel and no soundbite. Guests get the time to finish their answers, in Hindi or Hinglish.',
+    cta: 'How guest pitches work',
+  },
+]
+
+// ── Guests ───────────────────────────────────────────────────────────────────
+export const guestsPage = {
+  title: 'On TV you got 30 seconds. Here you get to finish.',
+  intro:
+    'Publicists, PR teams and people with a story worth an hour: tell us who the guest is, why now, and where to see their work. Every pitch is read by a person on Nidhi’s team.',
+  expect: [
     {
-      title: 'Nobody gets cut off',
-      body: 'No panel, no shouting, no 30-second soundbite. Most episodes run past an hour, so guests get to finish their answers.',
+      title: 'Time to finish',
+      body: 'Most conversations run past an hour. Nobody cuts in for a break or a panel.',
+    },
+    {
+      title: 'Your language',
+      body: 'Speak in Hindi or Hinglish, whichever you think in.',
     },
     {
       title: 'The person, not the headline',
-      body: 'A Shankaracharya, a dancer who lost her leg, an officer at the centre of a national case: the show asks who they are, not just what they said.',
+      body: 'Nidhi asks who you are and how you got here, not only about the story you were part of.',
     },
     {
-      title: 'One story, five minutes',
-      body: 'Nidhi Explained takes one big story on money, policy or the world and makes it make sense. The most-watched reached 711K+ viewers.',
+      title: 'Reach after the episode',
+      body: 'The full episode goes out on her YouTube channel, and clips reach her 3M+ followers on Instagram and Facebook.',
     },
   ],
 }
@@ -929,6 +955,7 @@ export const newsletter = {
 export const navLinks = [
   { label: 'Episodes', href: '#content-hub' },
   { label: 'Nidhi Explained', href: '#content-hub', tab: 'explainer' as const },
-  { label: 'For Brands', href: '#media-kit' },
   { label: 'About', href: '#about' },
+  { label: 'For Brands', href: '#brand-fit' },
+  { label: 'Be a Guest', href: '#guests' },
 ]
