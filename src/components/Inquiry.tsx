@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Copy, Lock, Mail, PenLine, Send } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { packageOptions } from '../data/brandDeals'
-import { brand, FORMSPREE_ENDPOINT, images, inquiry, sponsorPackages, TURNSTILE_SITE_KEY } from '../data/showData'
+import { brand, FORMSPREE_ENDPOINT, inquiry, sponsorPackages, TURNSTILE_SITE_KEY } from '../data/showData'
 import { formatBrief, mailtoLink, postForm } from '../lib/handoff'
 import { copyText } from '../lib/scroll'
 import { Reveal, SectionEyebrow } from './Reveal'
@@ -237,6 +237,10 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
               </dd>
             </div>
             <div className="py-4">
+              <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Reply time</dt>
+              <dd className="mt-1 text-sm text-ink">{inquiry.responsePromise}</dd>
+            </div>
+            <div className="py-4">
               <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Based in</dt>
               <dd className="mt-1 text-sm text-ink">{inquiry.headquarters}</dd>
             </div>
@@ -245,17 +249,6 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
 
         <Reveal delay={0.05} className="min-w-0">
           <div className="rounded-3xl border border-white/10 bg-charcoal p-4 sm:p-8">
-            {/* Who is on the other end: a face and a promise, before any fields. */}
-            <div className="mb-5 flex items-center gap-3.5 px-1 sm:mb-6">
-              <picture className="shrink-0">
-                <source srcSet={images.portraitWebp} type="image/webp" />
-                <img src={images.portrait} alt="" width={48} height={48} loading="lazy" decoding="async" className="size-12 rounded-full object-cover object-top ring-2 ring-gold/40" />
-              </picture>
-              <div className="min-w-0">
-                <p className="font-serif text-lg font-bold leading-tight text-ink">Write to Nidhi’s team</p>
-                <p className="mt-0.5 text-sm text-muted">A real person reads it and replies within 24 hours.</p>
-              </div>
-            </div>
             <div role="tablist" aria-label="Inquiry type" className="grid grid-cols-3 gap-1 rounded-2xl bg-obsidian/70 p-1">
               {tabs.map((id) => {
                 const active = tab === id
