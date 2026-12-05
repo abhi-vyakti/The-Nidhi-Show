@@ -198,3 +198,11 @@ html.lg-refract .liquid-refract {
   -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
   mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
 }
+
+/* Category chips on phones: one swipeable row that fades at the right edge, a hint there's more. */
+@media (max-width: 639.98px) {
+  .chip-rail {
+    -webkit-mask-image: linear-gradient(to right, black 85%, transparent);
+    mask-image: linear-gradient(to right, black 85%, transparent);
+  }
+}

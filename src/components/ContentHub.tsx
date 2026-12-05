@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, Clock, ListOrdered, Play, Search, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { ArrowUpRight, ChevronDown, Clock, ListOrdered, Play, Search, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   bingeTracks,
   brand,
@@ -36,8 +36,8 @@ const trackFormats: { id: TrackFormat; label: string }[] = [
   { id: 'explainer', label: brand.explainerName },
 ]
 
-/** Cards in the first rows load eagerly so fast scrolls never flash empty boxes. */
-const EAGER_CARDS = 6
+/** Phones: rows shown under the spotlight before "Show more" (the full list is one tap away). */
+const PHONE_ROWS = 5
 
 export function ContentHub({ tab, onTab, track, onClearTrack, onOpen }: Props) {
   const [query, setQuery] = useState('')
@@ -62,6 +62,16 @@ export function ContentHub({ tab, onTab, track, onClearTrack, onOpen }: Props) {
         q ? [e.title, e.guest ?? '', e.category, e.summary].some((field) => field.toLowerCase().includes(q)) : true,
       )
   }, [tab, track, format, category, query])
+
+  // The spotlight: the first result, or whichever row the visitor last hovered on desktop.
+  const [spotId, setSpotId] = useState<string | null>(null)
+  const spot = list.find((e) => e.id === spotId) ?? list[0]
+  const spotIndex = spot ? list.indexOf(spot) : -1
+  const filterKey = `${track ?? tab}|${format}|${category}|${query.trim().toLowerCase()}`
+  // Phones show a short list first; reset whenever the filters change.
+  const [expanded, setExpanded] = useState<string | null>(null)
+  // Only worth a "Show more" tap if it reveals at least three more rows.
+  const showAll = expanded === filterKey || list.length - 1 <= PHONE_ROWS + 2
 
   const resetFilters = () => {
     setQuery('')
@@ -198,8 +208,8 @@ export function ContentHub({ tab, onTab, track, onClearTrack, onOpen }: Props) {
           )}
         </label>
 
-        {/* Every category is visible and tappable at every width — no hidden scroll. */}
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+        {/* One swipeable row on phones (saves five rows of chips); wraps from sm up. */}
+        <div className="chip-rail no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label="Filter by category">
           {categories.map((c) => {
             const active = category === c
             return (
@@ -208,7 +218,7 @@ export function ContentHub({ tab, onTab, track, onClearTrack, onOpen }: Props) {
                 type="button"
                 onClick={() => setCategory(c)}
                 aria-pressed={active}
-                className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 text-xs font-semibold transition sm:min-h-9 ${
+                className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-xs font-semibold transition sm:min-h-9 ${
                   active
                     ? 'border-gold bg-gold text-obsidian'
                     : 'border-white/10 bg-white/[0.02] text-muted hover:border-white/25 hover:text-ink'
@@ -236,23 +246,49 @@ export function ContentHub({ tab, onTab, track, onClearTrack, onOpen }: Props) {
         </a>
       </div>
 
-      {/* Keyed crossfade instead of per-card `layout` animations: Framer's layout
-          projection restores window scroll on commit, which would cancel the
-          smooth scroll that binge tracks / nav links trigger. */}
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={`${track ?? tab}|${format}|${category}`}
-          initial={{ opacity: 0.4 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0.4 }}
-          transition={{ duration: 0.15, ease: 'easeOut' }}
-          className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {list.map((e, i) => (
-            <EpisodeCard key={e.id} eager={i < EAGER_CARDS} episode={e} showType={!!track} onOpen={() => onOpen(e)} />
-          ))}
-        </motion.div>
-      </AnimatePresence>
+      {/* Spotlight + "Up next" queue, like a broadcast rundown, instead of a long wall of
+          cards. Desktop: hover a row to preview it in the spotlight; the queue scrolls inside
+          its own column, so the page never gets longer. Phones: the spotlight, then compact rows.
+          (Keyed fades only, no Framer `layout`: layout projection restores window scroll and
+          would cancel the smooth scroll that binge tracks and nav links start.) */}
+      {spot && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-6">
+          <Spotlight episode={spot} position={spotIndex + 1} total={list.length} showType={!!track} onOpen={() => onOpen(spot)} />
+
+          <div className={`flex min-w-0 flex-col rounded-3xl border border-white/10 bg-charcoal/60 lg:min-h-0 ${list.length < 2 ? 'max-lg:hidden' : ''}`}>
+            <div className="flex items-baseline justify-between gap-3 px-4 pt-4 sm:px-5">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">Up next</h3>
+              <p className="hidden text-[11px] text-white/45 lg:block">Hover to preview · click to play</p>
+            </div>
+            <div className="relative min-h-0 flex-1">
+              <ol className="no-scrollbar flex flex-col gap-1 p-2 sm:p-3 lg:absolute lg:inset-0 lg:overflow-y-auto lg:pb-10">
+                {list.map((e, i) => (
+                  <QueueRow
+                    key={e.id}
+                    episode={e}
+                    position={i + 1}
+                    active={e.id === spot.id}
+                    // Phones: the spotlight episode isn't repeated, and long lists start short.
+                    hiddenOnPhone={e.id === spot.id || (!showAll && i > PHONE_ROWS)}
+                    onPreview={() => setSpotId(e.id)}
+                    onOpen={() => onOpen(e)}
+                  />
+                ))}
+              </ol>
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-12 rounded-b-3xl bg-gradient-to-t from-charcoal to-transparent lg:block" />
+            </div>
+            {!showAll && (
+              <button
+                type="button"
+                onClick={() => setExpanded(filterKey)}
+                className="mx-3 mb-3 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-white/10 text-sm font-semibold text-ink transition hover:border-gold hover:text-gold lg:hidden"
+              >
+                Show {list.length - PHONE_ROWS - 1} more <ChevronDown className="size-4" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {list.length === 0 && (
         <div className="mt-4 rounded-2xl border border-dashed border-white/15 px-6 py-14 text-center">
@@ -271,66 +307,125 @@ export function ContentHub({ tab, onTab, track, onClearTrack, onOpen }: Props) {
   )
 }
 
-function EpisodeCard({
+function Spotlight({
   episode: e,
-  eager,
+  position,
+  total,
   showType,
   onOpen,
 }: {
   episode: Episode
-  eager: boolean
+  position: number
+  total: number
   showType: boolean
   onOpen: () => void
 }) {
   return (
-    <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-charcoal transition duration-300 hover:-translate-y-1 hover:border-gold/50 hover:shadow-2xl hover:shadow-black/60 focus-within:border-gold/50 motion-reduce:hover:translate-y-0">
-      <button type="button" onClick={onOpen} className="flex h-full flex-col text-left focus-visible:outline-none" aria-label={`Play ${e.title}`}>
-        {/* Thumbnail: nothing on top of it. YouTube thumbnails carry their own text
-            (episode numbers, logos) in every corner, so Play and the runtime live below. */}
-        <div className="relative aspect-video overflow-hidden bg-black">
-          <YouTubeThumb
-            id={e.id}
-            maxres={e.hasMaxresThumb !== false}
-            vertical={e.vertical}
-            eager={eager}
-            className="transition duration-500 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
-          />
-        </div>
-        <div className="flex flex-1 flex-col p-5">
-          <div className="mb-3 flex flex-wrap items-center gap-1.5">
+    <article className="group relative min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-charcoal">
+      <motion.div key={e.id} initial={{ opacity: 0.35 }} animate={{ opacity: 1 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
+        {/* Nothing sits on the thumbnail: YouTube art carries its own text in every corner. */}
+        <button type="button" onClick={onOpen} className="block w-full text-left focus-visible:outline-none" aria-label={`Play ${e.title}`}>
+          <span className="relative block aspect-video overflow-hidden bg-black">
+            <YouTubeThumb id={e.id} maxres={e.hasMaxresThumb !== false} vertical={e.vertical} eager className="transition duration-500 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100" />
+          </span>
+        </button>
+        <div className="p-5 sm:p-6">
+          <div className="flex flex-wrap items-center gap-1.5">
             {showType && (
               <span className="rounded-md border border-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink/80">
                 {e.type === 'podcast' ? 'Podcast' : 'Explained'}
               </span>
             )}
-            <span className="rounded-full border border-gold/30 bg-gold/5 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold">
-              {e.category}
-            </span>
+            <span className="rounded-full border border-gold/30 bg-gold/5 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold">{e.category}</span>
             {e.badge && (
-              <span className="rounded-full bg-crimson/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-crimson-hover">
-                {e.badge}
-              </span>
+              <span className="rounded-full bg-crimson/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-crimson-hover">{e.badge}</span>
             )}
+            <span className="ml-auto text-[11px] font-medium tabular-nums text-white/40">
+              {String(position).padStart(2, '0')} / {String(total).padStart(2, '0')}
+            </span>
           </div>
-          <h3 className="line-clamp-2 min-h-[3.25rem] font-serif text-lg font-semibold leading-snug text-ink transition group-hover:text-gold">
-            {e.title}
-          </h3>
+          <h3 className="mt-3 line-clamp-3 font-serif text-2xl font-bold leading-snug text-ink sm:line-clamp-2 sm:text-[1.7rem]">{e.title}</h3>
           <p className="mt-1.5 text-sm text-muted">{e.guest ? `with ${e.guest}` : `${brand.explainerName} • with Nidhi Vasandani`}</p>
-          <div className="mt-auto flex items-center gap-x-4 pt-4 text-[11px] font-medium text-white/50">
-            <span className="inline-flex items-center gap-1.5 tabular-nums">
+          <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-ink/75 sm:line-clamp-3">{e.summary}</p>
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <button
+              type="button"
+              onClick={onOpen}
+              className="liquid-press inline-flex min-h-12 items-center gap-2 rounded-full bg-crimson px-6 text-sm font-semibold text-white hover:bg-crimson-hover"
+            >
+              <Play className="size-4 fill-white" /> Play episode
+            </button>
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium tabular-nums text-white/55">
               <Clock className="size-3.5 text-gold/80" /> {e.duration}
             </span>
             {e.chapters.length > 0 && (
-              <span className="inline-flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-white/55">
                 <ListOrdered className="size-3.5 text-gold/80" /> {e.chapters.length} chapters
               </span>
             )}
-            <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-crimson px-3 py-1 text-[11px] font-semibold text-white transition group-hover:bg-crimson-hover">
-              <Play className="size-3 fill-white" /> Play
-            </span>
           </div>
         </div>
-      </button>
+      </motion.div>
     </article>
+  )
+}
+
+/** One compact line of the "Up next" queue. Hover (mouse) or keyboard focus previews it. */
+function QueueRow({
+  episode: e,
+  position,
+  active,
+  hiddenOnPhone,
+  onPreview,
+  onOpen,
+}: {
+  episode: Episode
+  position: number
+  active: boolean
+  hiddenOnPhone: boolean
+  onPreview: () => void
+  onOpen: () => void
+}) {
+  // A short delay so sweeping the mouse across the list doesn't flicker the spotlight.
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  return (
+    <li className={hiddenOnPhone ? 'max-lg:hidden' : undefined}>
+      <button
+        type="button"
+        onClick={onOpen}
+        onPointerEnter={(ev) => {
+          if (ev.pointerType !== 'mouse') return
+          clearTimeout(timer.current)
+          timer.current = setTimeout(onPreview, 90)
+        }}
+        onPointerLeave={() => clearTimeout(timer.current)}
+        onFocus={(ev) => ev.currentTarget.matches(':focus-visible') && onPreview()}
+        aria-label={`Play ${e.title}`}
+        aria-current={active ? 'true' : undefined}
+        className={`group relative flex w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors ${
+          active ? 'lg:bg-white/[0.07]' : 'hover:bg-white/[0.04]'
+        }`}
+      >
+        <span
+          aria-hidden
+          className={`absolute inset-y-3 left-0 w-[3px] rounded-full bg-gold transition-opacity max-lg:hidden ${active ? 'opacity-100' : 'opacity-0'}`}
+        />
+        <span className="hidden w-6 shrink-0 text-center font-serif text-sm tabular-nums text-white/35 sm:block">{position}</span>
+        <span className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-xl bg-black sm:w-36">
+          <YouTubeThumb id={e.id} maxres={false} vertical={e.vertical} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className={`line-clamp-2 text-sm font-semibold leading-snug transition-colors group-hover:text-gold ${active ? 'lg:text-gold' : 'text-ink'}`}>
+            {e.title}
+          </span>
+          <span className="mt-1 block truncate text-xs text-muted">{e.guest ?? brand.explainerName}</span>
+          <span className="mt-1 flex items-center gap-2 text-[11px] font-medium text-white/45">
+            <span className="tabular-nums">{e.duration}</span>
+            {e.badge && <span className="font-bold uppercase tracking-wider text-crimson-hover">{e.badge}</span>}
+          </span>
+        </span>
+      </button>
+    </li>
   )
 }
