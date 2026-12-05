@@ -283,8 +283,8 @@ function EpisodeCard({
   onOpen: () => void
 }) {
   return (
-    <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-charcoal transition-colors hover:border-white/20">
-      <button type="button" onClick={onOpen} className="flex h-full flex-col text-left" aria-label={`Play ${e.title}`}>
+    <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-charcoal transition duration-300 hover:-translate-y-1 hover:border-gold/50 hover:shadow-2xl hover:shadow-black/60 focus-within:border-gold/50 motion-reduce:hover:translate-y-0">
+      <button type="button" onClick={onOpen} className="flex h-full flex-col text-left focus-visible:outline-none" aria-label={`Play ${e.title}`}>
         {/* Thumbnail: nothing over the centre — play + duration pills sit on the bottom
             edge so guest faces and headline text stay fully visible. */}
         <div className="relative aspect-video overflow-hidden bg-black">
@@ -293,7 +293,7 @@ function EpisodeCard({
             maxres={e.hasMaxresThumb !== false}
             vertical={e.vertical}
             eager={eager}
-            className="transition duration-500 group-hover:brightness-110"
+            className="transition duration-500 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
           />
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/50 to-transparent" />
           <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-crimson/95 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg shadow-black/40 transition group-hover:bg-crimson-hover">
@@ -319,7 +319,7 @@ function EpisodeCard({
               </span>
             )}
           </div>
-          <h3 className="line-clamp-2 min-h-[3.25rem] font-serif text-lg font-semibold leading-snug text-ink transition group-hover:text-white">
+          <h3 className="line-clamp-2 min-h-[3.25rem] font-serif text-lg font-semibold leading-snug text-ink transition group-hover:text-gold">
             {e.title}
           </h3>
           <p className="mt-1.5 text-sm text-muted">{e.guest ? `with ${e.guest}` : `${brand.explainerName} • with Nidhi Vasandani`}</p>

@@ -25,6 +25,13 @@
     @apply bg-obsidian text-ink font-sans antialiased;
     overflow-x: hidden;
   }
+  /* Tailwind v4 gives buttons the default arrow; anything clickable should show the hand. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary,
+  select {
+    cursor: pointer;
+  }
   ::selection {
     background: color-mix(in oklab, var(--color-crimson) 70%, transparent);
     color: white;
