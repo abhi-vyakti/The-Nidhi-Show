@@ -295,7 +295,6 @@ function EpisodeCard({
             eager={eager}
             className="transition duration-500 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
           />
-          <div aria-hidden className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/50 to-transparent" />
           <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-crimson/95 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg shadow-black/40 transition group-hover:bg-crimson-hover">
             <Play className="size-3 fill-white" /> Play
           </span>
