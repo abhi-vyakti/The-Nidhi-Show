@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Mail, Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { activePlatforms, brand, navLinks, type ContentType } from '../data/showData'
 import { PlatformIcon } from './PlatformIcons'
 
@@ -159,13 +160,6 @@ export function Navbar({ onNav, onPartner, hubTab, trackActive }: Props) {
         {open && (
           <>
             <motion.div
-              className="fixed inset-0 top-16 z-40 bg-black/60 sm:top-18 lg:hidden"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setOpen(false)}
-            />
-            <motion.div
               className="liquid-glass absolute inset-x-2 top-full z-50 mt-2 rounded-[28px] [--lg-dim:78%] [--lg-blur:24px] sm:inset-x-4 lg:hidden"
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -230,6 +224,24 @@ export function Navbar({ onNav, onPartner, hubTab, trackActive }: Props) {
           </>
         )}
       </AnimatePresence>
+      {/* Dims the whole page under the header, wherever the header sits (the preview banner
+          pushes it down at the top of the page). Rendered on <body>: the header's blur would
+          otherwise trap a fixed overlay inside the header's own box. */}
+      {createPortal(
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              className="fixed inset-0 z-40 bg-black/60 lg:hidden print:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setOpen(false)}
+              aria-hidden
+            />
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </header>
   )
 }
