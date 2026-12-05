@@ -52,7 +52,7 @@ export function BingeTracks({ activeTrack, onSelect }: { activeTrack: TrackId | 
                     {exp > 0 && ` · ${exp} briefing${exp === 1 ? '' : 's'}`}
                   </span>
                   <span className="inline-flex items-center gap-1 font-semibold text-ink transition group-hover:text-gold">
-                    {active ? 'Playing' : 'Start'} <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" />
+                    {active ? 'Showing below' : 'Start'} <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" />
                   </span>
                 </span>
                 </span>

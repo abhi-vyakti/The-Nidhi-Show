@@ -261,9 +261,9 @@ export const bingeTracks: { id: TrackId; title: string; hindi: string; descripti
   {
     id: 'mind-money',
     cover: '1ipJLMDhNj8',
-    title: 'Mind, Money & Health',
-    hindi: 'मन, धन और सेहत',
-    description: 'Padma Shri doctors, cyber-safety experts and motivators on living smarter, plus the briefings that decode your money.',
+    title: 'Health & Wealth',
+    hindi: 'सेहत और पैसा',
+    description: 'A Padma Shri cardiologist on what your body needs, a cyber-crime investigator on keeping your money safe, a motivator on building a career, and briefings that decode your money.',
   },
 ]
 
