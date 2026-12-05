@@ -5,8 +5,8 @@ const chain: ThumbVariant[] = ['maxresdefault', 'sddefault', 'mqdefault']
 
 /**
  * Sharp, native-16:9 YouTube thumbnail.
- *  maxresdefault (1280×720) → sddefault (640×480, letterboxed 4:3: scaled 1.34× so the
- *  black bars fall outside the 16:9 frame) → mqdefault (320×180).
+ *  maxresdefault (1280×720) → sddefault (640×480, letterboxed 4:3: object-cover in the
+ *  16:9 frame trims exactly the black bars, so it needs no extra zoom) → mqdefault (320×180).
  * YouTube sometimes answers a missing size with a 120×90 grey placeholder and HTTP 200,
  * so tiny images are treated as failures too.
  *
@@ -63,7 +63,7 @@ export function YouTubeThumb({
         decoding="async"
         onError={next}
         onLoad={onLoad}
-        className={`size-full object-cover ${variant === 'sddefault' ? 'scale-[1.34]' : ''}`}
+        className="size-full object-cover"
       />
     </span>
   )
