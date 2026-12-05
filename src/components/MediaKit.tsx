@@ -23,14 +23,14 @@ export function MediaKit({
   return (
     <section id="media-kit" className="relative scroll-mt-20 border-t border-white/10 bg-charcoal/30 py-14 sm:scroll-mt-24 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <Reveal className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <SectionEyebrow>Packages</SectionEyebrow>
-            <h2 className="mt-4 max-w-2xl font-serif text-4xl font-bold leading-tight text-ink sm:text-5xl">
-              One sponsor per category. Read by a voice India already trusts.
-            </h2>
-          </div>
-          <p className="max-w-md text-base text-muted">
+        {/* Heading and intro stacked: side by side, a wrapping heading left the intro stranded
+            bottom-right next to an empty block. */}
+        <Reveal>
+          <SectionEyebrow>Packages</SectionEyebrow>
+          <h2 className="mt-4 max-w-3xl font-serif text-4xl font-bold leading-tight text-ink sm:text-5xl">
+            One sponsor per category. Read by a voice India already trusts.
+          </h2>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
             For the length of a deal, no competitor in your category appears on the show, and your read comes from the anchor viewers watched on national TV for twenty years.
           </p>
         </Reveal>
