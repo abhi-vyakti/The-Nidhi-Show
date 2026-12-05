@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Copy, Lock, Mail, PenLine, Send } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { packageOptions } from '../data/brandDeals'
-import { brand, FORMSPREE_ENDPOINT, inquiry, TURNSTILE_SITE_KEY } from '../data/showData'
+import { brand, FORMSPREE_ENDPOINT, images, inquiry, sponsorPackages, TURNSTILE_SITE_KEY } from '../data/showData'
 import { formatBrief, mailtoLink, postForm } from '../lib/handoff'
 import { copyText } from '../lib/scroll'
 import { Reveal, SectionEyebrow } from './Reveal'
@@ -49,8 +49,8 @@ const forms: Record<InquiryTab, FormConfig> = {
     fields: [
       { name: 'name', label: 'Your name', type: 'text', required: true, half: true, placeholder: 'e.g. Aarav Mehta' },
       { name: 'company', label: 'Brand / Company', type: 'text', required: true, half: true, placeholder: 'e.g. Apollo Diagnostics / Agency' },
-      { name: 'email', label: 'Work email', type: 'email', required: true, half: true, placeholder: 'name@company.com' },
-      { name: 'budget', label: 'Campaign budget', type: 'select', required: true, half: true, options: inquiry.budgets },
+      { name: 'email', label: 'Work email', type: 'email', required: true, placeholder: 'name@company.com' },
+      { name: 'budget', label: 'Campaign budget', type: 'select', required: true, options: inquiry.budgets },
       { name: 'package', label: 'Package of interest', type: 'select', options: packageOptions },
       { name: 'message', label: 'Campaign goals', type: 'textarea', required: true, placeholder: 'Launch timing, target audience, KPIs…' },
     ],
@@ -80,8 +80,8 @@ const forms: Record<InquiryTab, FormConfig> = {
     fields: [
       { name: 'name', label: 'Your name', type: 'text', required: true, half: true, placeholder: 'e.g. Rohan Kapoor' },
       { name: 'org', label: 'Organisation / Publication', type: 'text', required: true, half: true, placeholder: 'e.g. IIM Lucknow / Dainik Jagran' },
-      { name: 'email', label: 'Email', type: 'email', required: true, half: true, placeholder: 'name@organisation.com' },
-      { name: 'eventType', label: 'Request type', type: 'select', required: true, half: true, options: inquiry.pressTypes },
+      { name: 'email', label: 'Email', type: 'email', required: true, placeholder: 'name@organisation.com' },
+      { name: 'eventType', label: 'Request type', type: 'select', required: true, options: inquiry.pressTypes },
       { name: 'date', label: 'Event date (optional)', type: 'date' },
       { name: 'message', label: 'Details', type: 'textarea', required: true, placeholder: 'Event, audience, format, location…' },
     ],
@@ -91,7 +91,13 @@ const forms: Record<InquiryTab, FormConfig> = {
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 const inputCls =
-  'min-h-12 w-full min-w-0 rounded-xl border bg-obsidian/70 px-4 py-3 text-base text-ink placeholder:text-white/30 transition focus:outline-none sm:text-sm'
+  'min-h-12 w-full min-w-0 rounded-xl border bg-obsidian/70 px-4 py-3 text-base text-ink placeholder:text-white/30 transition focus:outline-none focus:ring-4 focus:ring-gold/10 sm:text-sm'
+
+/** "₹3–7 Lakh (Health & Wellness tier)" → ["₹3–7 Lakh", "Health & Wellness tier"]: big line, small line. */
+const splitOption = (o: string): [string, string] => {
+  const m = o.match(/^(.*?)\s*\((.*)\)$/)
+  return m ? [m[1], m[2]] : [o, '']
+}
 
 type Status = 'idle' | 'verifying' | 'sending' | 'sent' | 'brief'
 
@@ -132,9 +138,20 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
     return () => io.disconnect()
   }, [shieldOn, armShield])
 
-  const set = (name: string, value: string) => {
-    setValues((prev) => ({ ...prev, [tab]: { ...prev[tab], [name]: value } }))
-    if (errors[name]) setErrors(({ [name]: _removed, ...rest }) => rest)
+  const set = (name: string, value: string, extra: Record<string, string> = {}) => {
+    setValues((prev) => ({ ...prev, [tab]: { ...prev[tab], [name]: value, ...extra } }))
+    setErrors((prev) => {
+      const next = { ...prev }
+      for (const k of [name, ...Object.keys(extra)]) delete next[k]
+      return next
+    })
+  }
+
+  /** Choice cards. Picking a package also picks its budget, if none is chosen yet. */
+  const pick = (name: string, option: string) => {
+    const i = packageOptions.indexOf(option)
+    const extra: Record<string, string> = name === 'package' && !v.budget && i >= 0 && i < sponsorPackages.length ? { budget: inquiry.budgets[i + 1] } : {}
+    set(name, option, extra)
   }
 
   const validate = () => {
@@ -220,10 +237,6 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
               </dd>
             </div>
             <div className="py-4">
-              <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Reply time</dt>
-              <dd className="mt-1 text-sm text-ink">{inquiry.responsePromise}</dd>
-            </div>
-            <div className="py-4">
               <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Based in</dt>
               <dd className="mt-1 text-sm text-ink">{inquiry.headquarters}</dd>
             </div>
@@ -232,6 +245,17 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
 
         <Reveal delay={0.05} className="min-w-0">
           <div className="rounded-3xl border border-white/10 bg-charcoal p-4 sm:p-8">
+            {/* Who is on the other end: a face and a promise, before any fields. */}
+            <div className="mb-5 flex items-center gap-3.5 px-1 sm:mb-6">
+              <picture className="shrink-0">
+                <source srcSet={images.portraitWebp} type="image/webp" />
+                <img src={images.portrait} alt="" width={48} height={48} loading="lazy" decoding="async" className="size-12 rounded-full object-cover object-top ring-2 ring-gold/40" />
+              </picture>
+              <div className="min-w-0">
+                <p className="font-serif text-lg font-bold leading-tight text-ink">Write to Nidhi’s team</p>
+                <p className="mt-0.5 text-sm text-muted">A real person reads it and replies within 24 hours.</p>
+              </div>
+            </div>
             <div role="tablist" aria-label="Inquiry type" className="grid grid-cols-3 gap-1 rounded-2xl bg-obsidian/70 p-1">
               {tabs.map((id) => {
                 const active = tab === id
@@ -356,27 +380,56 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
                       }
                       return (
                         <div key={f.name} className={`min-w-0 ${f.half ? '' : 'sm:col-span-2'}`}>
-                          <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-ink/80">
-                            {f.label}
-                            {f.required && <span className="text-crimson-hover"> *</span>}
-                          </label>
                           {f.type === 'select' ? (
-                            <select
-                              {...common}
-                              onChange={(e) => set(f.name, e.target.value)}
-                              className={`${inputCls} ${border} appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")] bg-[position:right_1rem_center] bg-no-repeat pr-10 ${
-                                v[f.name] ? '' : 'text-white/40'
-                              }`}
+                            <p id={`${id}-label`} className="mb-2 block text-xs font-semibold text-ink/80">
+                              {f.label}
+                              {f.required && <span className="text-crimson-hover"> *</span>}
+                            </p>
+                          ) : (
+                            <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-ink/80">
+                              {f.label}
+                              {f.required && <span className="text-crimson-hover"> *</span>}
+                            </label>
+                          )}
+                          {f.type === 'select' ? (
+                            // Tap-to-pick cards instead of a dropdown: every option is visible at once.
+                            <div
+                              id={id}
+                              role="radiogroup"
+                              aria-labelledby={`${id}-label`}
+                              aria-describedby={err ? `${id}-err` : undefined}
+                              tabIndex={-1}
+                              className={`grid gap-2 focus:outline-none ${f.name === 'package' ? 'grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]' : 'grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(7rem,1fr))]'}`}
                             >
-                              <option value="" disabled>
-                                Select…
-                              </option>
-                              {f.options!.map((o) => (
-                                <option key={o} value={o} className="bg-charcoal text-ink">
-                                  {o}
-                                </option>
-                              ))}
-                            </select>
+                              {f.options!.map((o) => {
+                                const [main, fullSub] = splitOption(o)
+                                // Budgets keep short notes ("pilot"); the tier names repeat the package choice below.
+                                const sub = f.name === 'budget' && fullSub.length > 12 ? '' : fullSub
+                                const on = v[f.name] === o
+                                return (
+                                  <button
+                                    key={o}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={on}
+                                    onClick={() => pick(f.name, o)}
+                                    className={`flex min-h-12 flex-col items-start justify-center rounded-xl border px-3.5 py-2 text-left transition ${
+                                      on
+                                        ? 'border-gold bg-gold/10 text-ink shadow-[0_0_0_3px_rgb(212_175_55_/_0.12)]'
+                                        : err
+                                          ? 'border-crimson-hover/60 bg-obsidian/70 text-ink/85 hover:border-white/30'
+                                          : 'border-white/10 bg-obsidian/70 text-ink/85 hover:border-white/30 hover:text-ink'
+                                    }`}
+                                  >
+                                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
+                                      {on && <Check className="size-3.5 text-gold" />}
+                                      {main}
+                                    </span>
+                                    {sub && <span className={`text-[11px] leading-snug ${on ? 'text-gold' : 'text-muted'}`}>{sub}</span>}
+                                  </button>
+                                )
+                              })}
+                            </div>
                           ) : f.type === 'textarea' ? (
                             <textarea
                               {...common}
@@ -408,7 +461,7 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
                   <button
                     type="submit"
                     disabled={current === 'sending' || current === 'verifying'}
-                    className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-crimson px-6 text-base font-semibold text-white transition hover:bg-crimson-hover disabled:opacity-70 sm:w-auto sm:text-sm"
+                    className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-crimson px-7 text-base font-semibold text-white shadow-lg shadow-crimson/20 transition hover:bg-crimson-hover disabled:opacity-70 sm:w-auto sm:text-sm"
                   >
                     {current === 'verifying' ? (shield.state === 'challenge' ? 'Tick “Verify you are human” above' : 'Verifying…') : current === 'sending' ? 'Sending…' : hasBackend ? form.send : form.prepare} <Send className="size-4" />
                   </button>
