@@ -75,7 +75,7 @@ export function SubscribeLink({ className, children }: { className: string; chil
                       One more tap in YouTube
                     </p>
                     <p className="mt-1 text-sm leading-relaxed text-ink/80">
-                      This opens Nidhi’s channel in the YouTube app. Tap the red <span className="font-semibold text-ink">Subscribe</span> button under her name.
+                      This opens Nidhi’s channel in the YouTube app. Tap the <span className="font-semibold text-ink">Subscribe</span> button under her name.
                     </p>
                   </div>
                 </div>
