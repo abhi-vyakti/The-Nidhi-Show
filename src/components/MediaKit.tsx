@@ -35,8 +35,13 @@ export function MediaKit({
           </p>
         </Reveal>
 
-        {/* The three packages get the full width: they are what this section sells. */}
-        <div className="mt-10 grid gap-5 lg:grid-cols-3">
+        {/* Phones: all three side by side in one comparison, so they can be weighed at a glance. */}
+        <Reveal className="mt-8 md:hidden">
+          <PackageCompare onOpenEpisode={onOpenEpisode} onBook={onBook} />
+        </Reveal>
+
+        {/* Tablet and desktop: the three packages get the full width, they are what this section sells. */}
+        <div className="mt-10 hidden gap-5 md:grid lg:grid-cols-3">
           {sponsorPackages.map((p, i) => (
             <Reveal key={p.title} delay={0.08 * i} className="h-full">
               <PackageCard pkg={p} onOpenEpisode={onOpenEpisode} onBook={() => onBook(i)} />
@@ -105,6 +110,95 @@ export function MediaKit({
         </div>
       </div>
     </section>
+  )
+}
+
+/**
+ * The phone view of the packages: one table, a column per package, a row per thing a brand
+ * compares (who it's for, exclusivity, episodes, Shorts, extras).
+ * REPLACE with the packages: these rows summarise `sponsorPackages[].deliverables` above.
+ */
+const compareRows: { label: string; values: [string, string, string] }[] = [
+  { label: 'Best for', values: ['Hospitals, diagnostics, insurers, wellness', 'Fintech, investing apps, EdTech, upskilling', 'PSUs, defence & aerospace, public campaigns'] },
+  { label: 'Category exclusivity', values: ['90 days', '90 days', '6 months'] },
+  { label: 'Long-form', values: ['4 episodes with a 60–90s host read', '6 episodes with a host read', '3 title-partner specials + 1 branded panel'] },
+  { label: 'Shorts / Reels', values: ['6', '8', '10'] },
+  { label: 'Also included', values: ['Doctor-led myth-busting segment', '2 Nidhi Explained briefings + 2 community posts', 'Independence & Republic Day features + quarterly report'] },
+]
+
+function PackageCompare({ onOpenEpisode, onBook }: { onOpenEpisode: (e: Episode) => void; onBook: (packageIndex: number) => void }) {
+  const cols = 'grid grid-cols-3 divide-x divide-white/10'
+  return (
+    <div className="overflow-hidden rounded-3xl border border-white/10 bg-charcoal">
+      {/* Name and price */}
+      <div className={`${cols} border-b border-white/10 bg-obsidian/50`}>
+        {sponsorPackages.map((p) => (
+          <div key={p.title} className="flex min-w-0 flex-col px-2.5 pb-3 pt-4">
+            <h3 className="font-serif text-[13px] font-bold leading-tight text-ink">{p.title.replace(/ Partner$/, '')}</h3>
+            <p className="mt-auto whitespace-nowrap pt-2 font-serif text-[17px] font-bold leading-none text-gold [font-variant-numeric:lining-nums] min-[400px]:text-xl">{p.budget}</p>
+            <p className="mt-1 text-[11px] text-muted">{p.term}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* The kind of conversation each read runs in */}
+      <div className={cols}>
+        {sponsorPackages.map((p) => {
+          const ep = findEpisode(p.episodeId)
+          return (
+            <div key={p.title} className="min-w-0 p-2">
+              {ep && (
+                <button
+                  type="button"
+                  onClick={() => onOpenEpisode(ep)}
+                  aria-label={`Play a sample episode: ${ep.title}, with ${ep.guest}`}
+                  className="group block w-full text-left"
+                >
+                  <span className="relative block aspect-video overflow-hidden rounded-lg bg-black">
+                    <span className="absolute inset-0">
+                      <YouTubeThumb id={ep.id} maxres={false} />
+                    </span>
+                  </span>
+                  <span className="mt-1 flex items-center gap-1 text-[10px] font-semibold text-muted group-hover:text-gold">
+                    <Play className="size-2.5 fill-current" /> Sample episode
+                  </span>
+                </button>
+              )}
+            </div>
+          )
+        })}
+      </div>
+
+      {compareRows.map((r) => (
+        <div key={r.label} className="border-t border-white/10">
+          <p className="px-2.5 pt-2.5 text-[10px] font-bold uppercase tracking-wider text-gold/80">{r.label}</p>
+          <div className={cols}>
+            {r.values.map((v, i) => (
+              <p key={i} className="min-w-0 px-2.5 pb-2.5 pt-1 text-[12px] leading-snug text-ink/85">
+                {v}
+              </p>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <p className="border-t border-white/10 px-2.5 py-2 text-[11px] text-muted">Every package: pinned links with UTM tracking.</p>
+
+      <div className={`${cols} border-t border-white/10`}>
+        {sponsorPackages.map((p, i) => (
+          <div key={p.title} className="p-2">
+            <button
+              type="button"
+              onClick={() => onBook(i)}
+              aria-label={`Book the ${p.title} package`}
+              className="liquid-press inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-full border border-white/15 text-xs font-semibold text-ink hover:border-crimson hover:bg-crimson hover:text-white"
+            >
+              Book <ArrowRight className="size-3.5" />
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
   )
 }
 
