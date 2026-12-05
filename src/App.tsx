@@ -1,26 +1,76 @@
 import { MotionConfig } from 'framer-motion'
-import { useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { About } from './components/About'
 import { BingeTracks } from './components/BingeTracks'
+import { BrandFit } from './components/BrandFit'
 import { ContentHub } from './components/ContentHub'
 import { EpisodeModal } from './components/EpisodeModal'
 import { Footer } from './components/Footer'
 import { Hero } from './components/Hero'
-import { Inquiry, type InquiryTab } from './components/Inquiry'
+import { Inquiry, type InquiryPrefill, type InquiryTab } from './components/Inquiry'
 import { MediaKit, MediaKitModal, PrintableMediaKit } from './components/MediaKit'
 import { BackToTop } from './components/BackToTop'
 import { Navbar } from './components/Navbar'
+import { PartnerProcess } from './components/PartnerProcess'
 import { PreviewBar } from './components/PreviewBar'
+import { ProposalBanner } from './components/ProposalBanner'
 import { TrustStrip } from './components/TrustStrip'
-import { findEpisode, hero, type ContentType, type Episode, type TrackId } from './data/showData'
+import { packageOptionLabel } from './data/brandDeals'
+import { brand, findEpisode, hero, type ContentType, type Episode, type TrackId } from './data/showData'
+import { readProposal } from './lib/proposal'
 import { scrollToId } from './lib/scroll'
 
+// Internal tool: only downloaded when someone opens #pitch-studio.
+const PitchStudio = lazy(() => import('./components/PitchStudio').then((m) => ({ default: m.PitchStudio })))
+
+const STUDIO_HASH = '#pitch-studio'
+
 export default function App() {
+  const [studio, setStudio] = useState(() => window.location.hash === STUDIO_HASH)
+  useEffect(() => {
+    const onHash = () => setStudio(window.location.hash === STUDIO_HASH)
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  if (studio) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <Suspense fallback={<div className="min-h-screen bg-obsidian" />}>
+          <PitchStudio
+            onExit={() => {
+              history.replaceState(null, '', window.location.pathname + window.location.search)
+              setStudio(false)
+            }}
+          />
+        </Suspense>
+      </MotionConfig>
+    )
+  }
+  return <Site />
+}
+
+function Site() {
   const [active, setActive] = useState<{ episode: Episode; start: number } | null>(null)
   const [hubTab, setHubTab] = useState<ContentType>('podcast')
   const [track, setTrack] = useState<TrackId | null>(null)
   const [inquiryTab, setInquiryTab] = useState<InquiryTab>('sponsor')
   const [kitOpen, setKitOpen] = useState(false)
+  const [prefill, setPrefill] = useState<InquiryPrefill | null>(null)
+
+  // Personalised proposal link (?for=Brand&cat=health): name the brand, pre-fill the brief.
+  const proposal = useMemo(() => readProposal(), [])
+  useEffect(() => {
+    if (!proposal) return
+    document.title = `${proposal.brand ? `${proposal.brand} × ` : ''}${brand.showName} — Partnership Proposal`
+    setPrefill({
+      nonce: Date.now(),
+      values: {
+        ...(proposal.brand ? { company: proposal.brand } : {}),
+        ...(proposal.category ? { package: packageOptionLabel(proposal.category.packageIndex) } : {}),
+      },
+    })
+  }, [proposal])
 
   const openEpisode = useCallback((episode: Episode, start = 0) => setActive({ episode, start }), [])
   const closeEpisode = useCallback(() => setActive(null), [])
@@ -54,7 +104,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       {/* Screen UI — hidden when printing, so "Download 1-Page PDF" prints only the kit. */}
       <div className="print:hidden">
-      <PreviewBar />
+      {proposal ? <ProposalBanner proposal={proposal} onView={() => scrollToId('brand-fit')} /> : <PreviewBar />}
       <Navbar onNav={handleNav} onPartner={() => goToInquiry('sponsor')} hubTab={hubTab} trackActive={track !== null} />
       <main>
         <Hero onWatchFeatured={() => openEpisode(findEpisode(hero.featuredEpisodeId)!)} onSponsor={() => goToInquiry('sponsor')} />
@@ -63,12 +113,22 @@ export default function App() {
         <ContentHub tab={hubTab} onTab={changeHubTab} track={track} onClearTrack={() => setTrack(null)} onOpen={(e) => openEpisode(e)} />
         <About />
         <MediaKit onOpenKit={() => setKitOpen(true)} />
-        <Inquiry tab={inquiryTab} onTab={setInquiryTab} />
+        <BrandFit
+          brandName={proposal?.brand || undefined}
+          initialCategory={proposal?.category?.key}
+          onOpenEpisode={(e) => openEpisode(e)}
+          onSendPlan={(values) => {
+            setPrefill({ nonce: Date.now(), values })
+            goToInquiry('sponsor')
+          }}
+        />
+        <PartnerProcess onStart={() => goToInquiry('sponsor')} />
+        <Inquiry tab={inquiryTab} onTab={setInquiryTab} prefill={prefill} />
       </main>
       <Footer onNav={handleNav} />
       <BackToTop />
       </div>
-      <PrintableMediaKit />
+      <PrintableMediaKit preparedFor={proposal?.brand} />
 
       <EpisodeModal episode={active?.episode ?? null} initialSeconds={active?.start} onClose={closeEpisode} />
       <MediaKitModal

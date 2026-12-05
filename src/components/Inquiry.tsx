@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Clock, Copy, Mail, MapPin, PenLine, Send, ShieldCheck } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
-import { brand, FORMSPREE_ENDPOINT, inquiry, sponsorPackages, TURNSTILE_SITE_KEY } from '../data/showData'
+import { useEffect, useState, type FormEvent } from 'react'
+import { packageOptions } from '../data/brandDeals'
+import { brand, FORMSPREE_ENDPOINT, inquiry, TURNSTILE_SITE_KEY } from '../data/showData'
 import { formatBrief, mailtoLink, postForm } from '../lib/handoff'
 import { copyText } from '../lib/scroll'
 import { Reveal, SectionEyebrow } from './Reveal'
@@ -9,6 +10,9 @@ import { Honeypot, isBot, useTurnstile } from './SpamShield'
 import { SuccessCheck } from './SuccessCheck'
 
 export type InquiryTab = 'sponsor' | 'guest' | 'press'
+
+/** Values pushed into the sponsor form from elsewhere (campaign planner, proposal links). */
+export type InquiryPrefill = { nonce: number; values: Record<string, string> }
 
 type Field = {
   name: string
@@ -47,7 +51,7 @@ const forms: Record<InquiryTab, FormConfig> = {
       { name: 'company', label: 'Brand / Company', type: 'text', required: true, half: true, placeholder: 'e.g. Apollo Diagnostics / Agency' },
       { name: 'email', label: 'Work email', type: 'email', required: true, half: true, placeholder: 'name@company.com' },
       { name: 'budget', label: 'Campaign budget', type: 'select', required: true, half: true, options: inquiry.budgets },
-      { name: 'package', label: 'Package of interest', type: 'select', options: [...sponsorPackages.map((p) => `${p.title} (${p.budget})`), 'Custom / Not sure'] },
+      { name: 'package', label: 'Package of interest', type: 'select', options: packageOptions },
       { name: 'message', label: 'Campaign goals', type: 'textarea', required: true, placeholder: 'Launch timing, target audience, KPIs…' },
     ],
   },
@@ -91,11 +95,19 @@ const inputCls =
 
 type Status = 'idle' | 'verifying' | 'sending' | 'sent' | 'brief'
 
-export function Inquiry({ tab, onTab }: { tab: InquiryTab; onTab: (t: InquiryTab) => void }) {
+export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: InquiryTab) => void; prefill?: InquiryPrefill | null }) {
   const [values, setValues] = useState<Record<InquiryTab, Record<string, string>>>({ sponsor: {}, guest: {}, press: {} })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [status, setStatus] = useState<Record<InquiryTab, Status>>({ sponsor: 'idle', guest: 'idle', press: 'idle' })
   const [copied, setCopied] = useState(false)
+
+  // Apply a prefill once per nonce: merge into the sponsor form and reopen it for editing.
+  useEffect(() => {
+    if (!prefill) return
+    setValues((prev) => ({ ...prev, sponsor: { ...prev.sponsor, ...prefill.values } }))
+    setStatus((s) => ({ ...s, sponsor: 'idle' }))
+    setErrors({})
+  }, [prefill?.nonce]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const form = forms[tab]
   const v = values[tab]

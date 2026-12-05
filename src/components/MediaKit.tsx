@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, BadgeCheck, Briefcase, Download, FileText, HeartPulse, Lock, Shield, ShieldCheck, Target, X } from 'lucide-react'
 import { useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { audienceAsOf } from '../data/brandDeals'
 import { activePlatforms, audience, brand, mediaKit, platformStats, sponsorPackages } from '../data/showData'
 import { useModalBehaviour } from './EpisodeModal'
 import { Reveal, SectionEyebrow } from './Reveal'
@@ -288,12 +289,14 @@ function KitBody({ onClose, onRequestDeck }: { onClose: () => void; onRequestDec
  * Print-only, single-page A4 media kit. Hidden on screen; when printing, everything
  * else is hidden (see `print:hidden` and the @media print rules in index.css).
  */
-export function PrintableMediaKit() {
+export function PrintableMediaKit({ preparedFor }: { preparedFor?: string }) {
   return (
     <article className="print-kit hidden text-[11pt] leading-snug text-neutral-900 print:block">
       <header className="flex items-end justify-between border-b-2 border-[#C8102E] pb-3">
         <div>
-          <p className="text-[9pt] font-bold uppercase tracking-[0.25em] text-[#C8102E]">Sponsor Media Kit • 2026</p>
+          <p className="text-[9pt] font-bold uppercase tracking-[0.25em] text-[#C8102E]">
+            Sponsor Media Kit • 2026{preparedFor ? ` • Prepared for ${preparedFor}` : ''}
+          </p>
           <h1 className="font-serif text-[24pt] font-bold leading-tight">{brand.showName}</h1>
           <p className="text-[10pt] text-neutral-600">
             with {brand.host} — {brand.hostRole} • {brand.location}
@@ -323,6 +326,7 @@ export function PrintableMediaKit() {
           </div>
         ))}
       </section>
+      <p className="mt-1 text-right text-[7.5pt] text-neutral-500">Audience data as of {audienceAsOf} · verify live on YouTube and Instagram</p>
 
       <section className="mt-4 grid grid-cols-2 gap-5">
         <div>

@@ -24,7 +24,9 @@ export function Wordmark({ className = '' }: { className?: string }) {
   )
 }
 
-const SPY_SECTIONS = ['content-hub', 'about', 'media-kit', 'inquiry'] as const
+const SPY_SECTIONS = ['content-hub', 'about', 'media-kit', 'brand-fit', 'how-it-works', 'inquiry'] as const
+/** Brand sections all light up the "For Brands" (#media-kit) link. */
+const SPY_ALIAS: Record<string, string> = { 'brand-fit': 'media-kit', 'how-it-works': 'media-kit' }
 type SpySection = (typeof SPY_SECTIONS)[number] | null
 
 /** Scroll-spy: the section crossing the middle band of the viewport is "current". */
@@ -56,7 +58,8 @@ export function Navbar({ onNav, onPartner, hubTab, trackActive }: Props) {
   const section = useActiveSection()
 
   const isCurrent = (label: string, href: string, tab?: ContentType) => {
-    if (href !== `#${section}`) return false
+    const current = section ? (SPY_ALIAS[section] ?? section) : null
+    if (href !== `#${current}`) return false
     if (href !== '#content-hub') return true
     // Episodes vs Nidhi Explained share #content-hub — disambiguate by the hub's tab.
     if (trackActive) return label === 'Episodes'

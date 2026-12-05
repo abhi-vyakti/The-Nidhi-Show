@@ -599,6 +599,7 @@ export const mediaKit = {
     'Calm, fact-first journalism free from TV shouting matches',
     '100% host-vetted integrations aligned to episode context',
     'Backed by 20+ years of mainstream newsroom editorial rigor',
+    'ASCI-compliant paid-partnership disclosure on every integration',
   ],
   deliverables: [
     'Integrated 60–90s host read in long-form episodes',
@@ -641,6 +642,6 @@ export const newsletter = {
 export const navLinks = [
   { label: 'Episodes', href: '#content-hub' },
   { label: 'Nidhi Explained', href: '#content-hub', tab: 'explainer' as const },
-  { label: 'Media Kit', href: '#media-kit' },
+  { label: 'For Brands', href: '#media-kit' },
   { label: 'About', href: '#about' },
 ]
