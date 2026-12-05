@@ -74,7 +74,9 @@ export function ContentHub({ tab, onTab, track, onClearTrack, onOpen }: Props) {
         <div className="min-w-0">
           <SectionEyebrow>Episodes</SectionEyebrow>
           <h2 className="mt-4 font-serif text-4xl font-bold leading-tight text-ink sm:text-5xl">
-            Hour-long conversations, five-minute explainers
+            {/* Keep the hyphenated words whole so a line never ends on "five-". */}
+            <span className="whitespace-nowrap">Hour-long</span> conversations,{' '}
+            <span className="whitespace-nowrap">five-minute</span> explainers
           </h2>
         </div>
 
