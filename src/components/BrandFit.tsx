@@ -239,12 +239,12 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
                             </span>
                           </span>
                           {e.badge && (
-                            <span className="absolute left-2 top-2 rounded-md bg-black/75 px-2 py-0.5 text-[11px] font-semibold text-ink backdrop-blur-sm">
+                            <span className="liquid-glass absolute left-2 top-2 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-ink [--lg-dim:62%]">
                               {e.badge}
                             </span>
                           )}
                           {e.duration && (
-                            <span className="absolute bottom-2 right-2 rounded-md bg-black/80 px-1.5 py-0.5 text-[11px] font-semibold text-ink [font-variant-numeric:tabular-nums]">
+                            <span className="liquid-glass absolute bottom-2 right-2 rounded-full px-2 py-0.5 text-[11px] font-semibold text-ink [--lg-dim:62%] [font-variant-numeric:tabular-nums]">
                               {e.duration}
                             </span>
                           )}
@@ -334,7 +334,7 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
                     message: planText,
                   })
                 }
-                className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-crimson px-5 text-sm font-semibold text-white transition hover:bg-crimson-hover"
+                className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 liquid-gloss liquid-press rounded-full bg-crimson px-5 text-sm font-semibold text-white transition hover:bg-crimson-hover"
               >
                 Send This Plan to Nidhi’s Team <ArrowRight className="size-4" />
               </button>

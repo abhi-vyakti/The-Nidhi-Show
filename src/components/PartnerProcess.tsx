@@ -53,7 +53,7 @@ export function PartnerProcess({ onStart }: { onStart: () => void }) {
               <button
                 type="button"
                 onClick={onStart}
-                className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-crimson px-6 text-sm font-semibold text-white transition hover:bg-crimson-hover"
+                className="mt-6 inline-flex min-h-12 items-center gap-2 liquid-gloss liquid-press rounded-full bg-crimson px-6 text-sm font-semibold text-white transition hover:bg-crimson-hover"
               >
                 Start Your Brief <ArrowRight className="size-4" />
               </button>

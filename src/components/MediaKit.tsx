@@ -136,7 +136,7 @@ function PackageCard({
             <span className="absolute inset-0">
               <YouTubeThumb id={ep.id} maxres={ep.hasMaxresThumb !== false} className="transition duration-500 group-hover:scale-[1.03]" />
             </span>
-            <span aria-hidden className="absolute right-3 top-3 grid size-11 place-items-center rounded-full bg-black/60 backdrop-blur-sm transition group-hover:bg-crimson">
+            <span aria-hidden className="liquid-glass absolute right-3 top-3 grid size-11 place-items-center rounded-full transition-[scale] duration-[600ms] ease-spring [--lg-dim:50%] group-hover:scale-110 motion-reduce:group-hover:scale-100">
               <Play className="ml-0.5 size-4 fill-white text-white" />
             </span>
           </span>
@@ -211,7 +211,7 @@ function KitBody({ onClose, onRequestDeck }: { onClose: () => void; onRequestDec
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         className="relative h-full w-full max-w-4xl overflow-y-auto overscroll-contain bg-charcoal ring-1 ring-white/10 sm:h-auto sm:max-h-full sm:rounded-3xl"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-charcoal/90 px-5 py-2 backdrop-blur-md sm:px-7">
+        <div className="liquid-bar sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-2 sm:px-7">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">Sponsor Media Kit • 2026</p>
           <button
             ref={closeRef}
@@ -302,7 +302,7 @@ function KitBody({ onClose, onRequestDeck }: { onClose: () => void; onRequestDec
             <button
               type="button"
               onClick={onRequestDeck}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-crimson px-6 text-sm font-semibold text-white transition hover:bg-crimson-hover"
+              className="inline-flex min-h-12 items-center justify-center gap-2 liquid-gloss liquid-press rounded-full bg-crimson px-6 text-sm font-semibold text-white transition hover:bg-crimson-hover"
             >
               Request Sponsorship Deck <ArrowRight className="size-4" />
             </button>

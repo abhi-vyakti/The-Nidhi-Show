@@ -83,11 +83,19 @@ export function Navbar({ onNav, onPartner, hubTab, trackActive }: Props) {
 
   return (
     <header
-      className={`sticky top-0 z-50 border-b backdrop-blur-md transition-colors duration-300 print:hidden ${
-        scrolled ? 'border-white/10 bg-[#09090B]/80' : 'border-transparent bg-[#09090B]/60'
+      className={`sticky top-0 z-50 flow-root h-16 px-2 transition-[background-color,backdrop-filter] duration-300 sm:h-18 sm:px-4 print:hidden ${
+        scrolled || open ? '' : 'bg-obsidian/60 backdrop-blur-md'
       }`}
     >
-      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-18 sm:px-6" aria-label="Primary">
+      {/* Morphs into a floating glass capsule once the page scrolls (spring easing). */}
+      <nav
+        className={`relative mx-auto flex items-center justify-between gap-4 transition-[max-width,height,margin,padding,border-radius] duration-[600ms] ease-spring motion-reduce:transition-none ${
+          scrolled || open
+            ? 'liquid-glass mt-2 h-12 max-w-6xl rounded-[26px] px-3 sm:mt-2.5 sm:h-[3.25rem] sm:px-4'
+            : 'mt-0 h-16 max-w-7xl rounded-none px-2 sm:h-18 sm:px-2'
+        }`}
+        aria-label="Primary"
+      >
         <a
           href="#top"
           onClick={(e) => {
@@ -95,7 +103,7 @@ export function Navbar({ onNav, onPartner, hubTab, trackActive }: Props) {
             window.scrollTo({ top: 0, behavior: 'smooth' })
           }}
           aria-label={`${brand.showName} — back to top`}
-          className="inline-flex min-h-11 items-center"
+          className="inline-flex min-h-11 items-center pl-1"
         >
           <Wordmark />
         </a>
@@ -130,7 +138,7 @@ export function Navbar({ onNav, onPartner, hubTab, trackActive }: Props) {
             type="button"
             onClick={onPartner}
             aria-current={section === 'inquiry' ? 'location' : undefined}
-            className="hidden min-h-11 items-center gap-2 rounded-full bg-crimson px-5 text-sm font-semibold text-white transition hover:bg-crimson-hover sm:inline-flex"
+            className={`liquid-gloss liquid-press hidden items-center gap-2 rounded-full bg-crimson px-5 text-sm font-semibold text-white hover:bg-crimson-hover sm:inline-flex ${scrolled || open ? 'min-h-10' : 'min-h-11'}`}
           >
             Partner With Us
             <ArrowRight className="size-4" />
@@ -138,7 +146,7 @@ export function Navbar({ onNav, onPartner, hubTab, trackActive }: Props) {
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="grid size-11 place-items-center rounded-full border border-white/10 text-ink transition hover:bg-white/5 lg:hidden"
+            className={`liquid-press grid place-items-center rounded-full border border-white/10 text-ink hover:bg-white/5 lg:hidden ${scrolled || open ? 'size-10' : 'size-11'}`}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
           >
@@ -158,13 +166,13 @@ export function Navbar({ onNav, onPartner, hubTab, trackActive }: Props) {
               onClick={() => setOpen(false)}
             />
             <motion.div
-              className="absolute inset-x-0 top-full z-50 border-b border-white/10 bg-obsidian shadow-2xl shadow-black/60 lg:hidden"
+              className="liquid-glass absolute inset-x-2 top-full z-50 mt-2 rounded-[28px] [--lg-dim:78%] [--lg-blur:24px] sm:inset-x-4 lg:hidden"
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
             >
-              <div className="mx-auto max-w-7xl px-4 pb-6 pt-2 sm:px-6">
+              <div className="mx-auto max-w-7xl px-5 pb-6 pt-2 sm:px-6">
                 <ul className="divide-y divide-white/5">
                   {navLinks.map((l) => {
                     const current = isCurrent(l.label, l.href, l.tab)
@@ -192,7 +200,7 @@ export function Navbar({ onNav, onPartner, hubTab, trackActive }: Props) {
                     setOpen(false)
                     onPartner()
                   }}
-                  className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-crimson text-base font-semibold text-white"
+                  className="liquid-gloss liquid-press mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-crimson text-base font-semibold text-white"
                 >
                   Partner With Us <ArrowRight className="size-4" />
                 </button>

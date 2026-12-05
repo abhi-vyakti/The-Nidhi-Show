@@ -64,7 +64,7 @@ export function Hero({ onWatchFeatured, onWorkWith }: Props) {
             <button
               type="button"
               onClick={onWatchFeatured}
-              className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-crimson px-7 py-3.5 text-base font-semibold text-white transition hover:bg-crimson-hover"
+              className="group inline-flex min-h-12 items-center justify-center gap-3 liquid-gloss liquid-press rounded-full bg-crimson px-7 py-3.5 text-base font-semibold text-white transition hover:bg-crimson-hover"
             >
               <span className="grid size-7 place-items-center rounded-full bg-white/15">
                 <Play className="size-3.5 fill-white" />
@@ -130,17 +130,17 @@ export function Hero({ onWatchFeatured, onWorkWith }: Props) {
               </picture>
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/10 to-transparent" />
 
-              <span className="absolute left-3.5 top-3.5 rounded-md bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-ink backdrop-blur-sm">
+              <span className="liquid-glass absolute left-3.5 top-3.5 rounded-full px-3 py-1 text-[11px] font-semibold text-ink [--lg-dim:40%]">
                 {hero.portraitPill}
               </span>
 
               <button
                 type="button"
                 onClick={onWatchFeatured}
-                className="glass group absolute inset-x-3 bottom-3 flex items-center gap-3.5 rounded-2xl border border-white/15 p-3 text-left transition hover:border-gold/50 sm:inset-x-4 sm:bottom-4"
+                className="liquid-glass liquid-refract group absolute inset-x-3 bottom-3 flex items-center gap-3.5 rounded-[26px] p-3 text-left [--lg-dim:42%] sm:inset-x-4 sm:bottom-4"
                 aria-label={`Play featured episode: ${featured.title}`}
               >
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-crimson transition group-hover:bg-crimson-hover sm:size-12">
+                <span className="liquid-gloss grid size-11 shrink-0 place-items-center rounded-full bg-crimson transition group-hover:bg-crimson-hover sm:size-12">
                   <Play className="ml-0.5 size-4 fill-white text-white" />
                 </span>
                 <span className="min-w-0">

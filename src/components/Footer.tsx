@@ -88,7 +88,7 @@ function BriefingClub() {
                   <div className="mt-4 grid gap-2 sm:grid-cols-2">
                     <a
                       href={joinMailto}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-crimson px-4 text-sm font-semibold text-white transition hover:bg-crimson-hover"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 liquid-gloss liquid-press rounded-full bg-crimson px-4 text-sm font-semibold text-white transition hover:bg-crimson-hover"
                     >
                       <Mail className="size-4" /> Send Join Request
                     </a>
@@ -125,7 +125,7 @@ function BriefingClub() {
                     <button
                       type="submit"
                       disabled={status === 'sending' || status === 'verifying'}
-                      className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-crimson px-6 text-base font-semibold text-white transition hover:bg-crimson-hover disabled:opacity-70 sm:text-sm"
+                      className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 liquid-gloss liquid-press rounded-full bg-crimson px-6 text-base font-semibold text-white transition hover:bg-crimson-hover disabled:opacity-70 sm:text-sm"
                     >
                       {status === 'verifying' ? (shield.state === 'challenge' ? 'Tick the box below' : 'Verifying…') : status === 'sending' ? 'Joining…' : 'Join the Club'} <ArrowRight className="size-4" />
                     </button>

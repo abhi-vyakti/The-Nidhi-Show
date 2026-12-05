@@ -18,7 +18,7 @@ export function Guests({ onPitch, onWatch }: { onPitch: () => void; onWatch: () 
             <button
               type="button"
               onClick={onPitch}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-crimson px-7 py-3.5 text-base font-semibold text-white transition hover:bg-crimson-hover"
+              className="inline-flex min-h-12 items-center justify-center gap-2 liquid-gloss liquid-press rounded-full bg-crimson px-7 py-3.5 text-base font-semibold text-white transition hover:bg-crimson-hover"
             >
               Pitch a guest
               <ArrowRight className="size-4" />

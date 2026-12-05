@@ -11,6 +11,7 @@ import { Hero } from './components/Hero'
 import { Inquiry, type InquiryPrefill, type InquiryTab } from './components/Inquiry'
 import { MediaKit, MediaKitModal, PrintableMediaKit } from './components/MediaKit'
 import { BackToTop } from './components/BackToTop'
+import { LiquidGlass } from './components/LiquidGlass'
 import { Navbar } from './components/Navbar'
 import { PartnerProcess } from './components/PartnerProcess'
 import { PreviewBar } from './components/PreviewBar'
@@ -137,6 +138,7 @@ function Site() {
       </main>
       <Footer onNav={handleNav} />
       <BackToTop />
+      <LiquidGlass />
       </div>
       <PrintableMediaKit preparedFor={proposal?.brand} />
 

@@ -27,7 +27,7 @@ export function BackToTop() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 12 }}
           transition={{ duration: 0.2 }}
-          className="fixed bottom-5 right-4 z-40 grid size-12 place-items-center rounded-full border border-white/15 bg-charcoal/90 text-ink shadow-xl shadow-black/50 backdrop-blur-md transition hover:border-gold hover:text-gold sm:bottom-6 sm:right-6 print:hidden"
+          className="liquid-glass liquid-press fixed bottom-5 right-4 z-40 grid size-12 place-items-center rounded-full text-ink [--lg-dim:45%] hover:text-gold sm:bottom-6 sm:right-6 print:hidden"
         >
           <ArrowUp className="size-5" />
         </motion.button>

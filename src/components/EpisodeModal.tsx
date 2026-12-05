@@ -154,7 +154,7 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
         className="relative h-full w-full max-w-6xl overflow-y-auto overscroll-contain bg-charcoal shadow-2xl ring-1 ring-white/10 sm:h-auto sm:max-h-full sm:rounded-3xl"
       >
         {/* Sticky header */}
-        <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-white/10 bg-charcoal/90 px-4 py-3 backdrop-blur-md sm:px-6">
+        <div className="liquid-bar sticky top-0 z-20 flex items-center gap-3 px-4 py-3 sm:px-6">
           <span className="hidden shrink-0 rounded-full bg-crimson/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-crimson-hover sm:inline">
             {e.type === 'podcast' ? 'The Nidhi Show' : brand.explainerName}
           </span>
@@ -172,7 +172,7 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
             href={youtubeSubscribeUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-crimson px-3.5 text-xs font-semibold text-white transition hover:bg-crimson-hover sm:min-h-10 sm:px-4"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 liquid-gloss liquid-press rounded-full bg-crimson px-3.5 text-xs font-semibold text-white transition hover:bg-crimson-hover sm:min-h-10 sm:px-4"
           >
             <YouTubeIcon className="size-4" /> Subscribe
           </a>
