@@ -33,7 +33,7 @@ export interface Episode {
   guest?: string
   category: Category
   duration: string
-  /** Social-proof badge. Only standout numbers/labels — low counts dilute the 333K+ headline. */
+  /** Social-proof badge. Only standout numbers/labels — low counts dilute the 333K+ / 1.2M+ headline. */
   badge?: string
   track: TrackId
   /** Set false when YouTube has no 1280×720 frame for this video (starts at sddefault instead). */
@@ -97,7 +97,7 @@ export const getPlatform = (key: PlatformKey) => platforms.find((p) => p.key ===
 /** Only channels with real URLs are ever rendered. */
 export const activePlatforms = platforms.filter((p) => p.verified)
 /** Optional audience stat shown next to a channel label. */
-export const platformStats: Partial<Record<PlatformKey, string>> = { youtube: '333K+' }
+export const platformStats: Partial<Record<PlatformKey, string>> = { youtube: '333K+', instagram: '1.2M+' }
 
 // ── Images ───────────────────────────────────────────────────────────────────
 // Relative paths resolve from public/ both locally and on GitHub Pages.
@@ -119,7 +119,7 @@ export const hero = {
     'Two decades in India’s biggest newsrooms — TV9 Bharatvarsh, Republic Bharat, ABP News, Zee Business. Now, unhurried long-form conversations with the people shaping the nation, and sharp daily briefings that cut through the noise.',
   primaryCta: 'Watch Latest Episode',
   secondaryCta: 'Sponsor or Pitch a Guest',
-  portraitPill: 'NOIDA • 333K+ SUBS',
+  portraitPill: '1.5M+ FOLLOWERS • NOIDA', // 333K+ YouTube + 1.2M+ Instagram
   featuredEpisodeId: '1wQVKUFgA2Y', // the "Most Watched" card + "Watch Latest Episode" button
   featuredLabel: 'MOST WATCHED • 160K+ VIEWS',
 }
@@ -131,9 +131,9 @@ export const networkBadges = ['TV9 Bharatvarsh', 'Republic Bharat', 'ABP News', 
 
 export const metrics = [
   { value: '333K+', label: 'YouTube Subscribers' },
+  { value: '1.2M+', label: 'Instagram Followers' },
   { value: '2,500+', label: 'Videos Published' },
   { value: '20+ Yrs', label: 'Broadcast Journalism Legacy' },
-  { value: '1.4M+', label: 'Peak Viral Reach' },
 ]
 
 export const guestArchetypes = [
@@ -590,9 +590,9 @@ export const sponsorPackages = [
 
 export const mediaKit = {
   scale: [
-    { value: '333K+', label: 'Subscribers' },
-    { value: '2,500+', label: 'Videos' },
-    { value: '1.4M+', label: 'Peak reach' },
+    { value: '333K+', label: 'YouTube subscribers' },
+    { value: '1.2M+', label: 'Instagram followers' },
+    { value: '1.4M+', label: 'Peak video reach' },
     { value: '20+ Yrs', label: 'On-air trust' },
   ],
   brandSafety: [

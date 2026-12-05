@@ -200,7 +200,7 @@ function KitBody({ onClose, onRequestDeck }: { onClose: () => void; onRequestDec
             The Nidhi Show <span className="italic text-gold">× Your Brand</span>
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-muted sm:text-base">
-            Long-form Hindi &amp; Hinglish journalism with the credibility of a veteran prime-time anchor — and the reach of a 333K+ digital community.
+            Long-form Hindi &amp; Hinglish journalism with the credibility of a veteran prime-time anchor — and the reach of a 1.5M+ community across YouTube (333K+) and Instagram (1.2M+).
           </p>
 
           <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
