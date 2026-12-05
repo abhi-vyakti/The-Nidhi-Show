@@ -267,7 +267,7 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
 
           {/* Show notes */}
           <aside className="min-w-0 border-t border-white/10 p-5 sm:p-7 lg:border-t-0">
-            <h3 className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-gold">
+            <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold">
               <Sparkles className="size-3.5" /> Key Takeaways
             </h3>
             <ul className="mt-4 space-y-3">
@@ -281,7 +281,7 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
 
             {e.chapters.length > 0 && (
               <>
-              <h3 className="mt-8 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-gold">
+              <h3 className="mt-8 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold">
                 <ListOrdered className="size-3.5" /> Chapters
               </h3>
               <p className="mt-1 text-xs text-muted">Tap a timestamp to jump the player straight there.</p>

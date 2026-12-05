@@ -8,9 +8,9 @@ export function PartnerProcess({ onStart }: { onStart: () => void }) {
     <section id="how-it-works" aria-labelledby="how-it-works-title" className="relative scroll-mt-20 border-t border-white/10 bg-charcoal/30 py-14 sm:scroll-mt-24 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <Reveal>
-          <SectionEyebrow>How A Partnership Works</SectionEyebrow>
+          <SectionEyebrow>How it works</SectionEyebrow>
           <h2 id="how-it-works-title" className="mt-4 max-w-2xl font-serif text-4xl font-bold leading-tight text-ink sm:text-5xl">
-            From brief to live in <span className="whitespace-nowrap italic text-gold">four clear steps.</span>
+            From first email to a live episode in four steps.
           </h2>
         </Reveal>
 

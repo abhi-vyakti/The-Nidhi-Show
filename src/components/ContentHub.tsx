@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, FileText, ListOrdered, Play, Search, Sparkles, X } from 'lucide-react'
+import { ArrowUpRight, ListOrdered, Play, Search, Sparkles, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import {
   bingeTracks,
@@ -72,9 +72,9 @@ export function ContentHub({ tab, onTab, track, onClearTrack, onOpen }: Props) {
     <section id="content-hub" className="relative mx-auto max-w-7xl scroll-mt-20 px-4 py-14 sm:scroll-mt-24 sm:px-6 sm:py-20">
       <Reveal className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <SectionEyebrow>The Content Hub</SectionEyebrow>
+          <SectionEyebrow>Episodes</SectionEyebrow>
           <h2 className="mt-4 font-serif text-4xl font-bold leading-tight text-ink sm:text-5xl">
-            Long-form depth. <span className="whitespace-nowrap italic text-gold">5-minute clarity.</span>
+            Hour-long conversations, five-minute explainers
           </h2>
         </div>
 
@@ -105,7 +105,7 @@ export function ContentHub({ tab, onTab, track, onClearTrack, onOpen }: Props) {
                   {active && (
                     <motion.span
                       layoutId="hub-tab-pill"
-                      className="absolute inset-0 -z-10 rounded-full bg-crimson shadow-[0_8px_24px_-8px_rgba(200,16,46,0.8)]"
+                      className="absolute inset-0 -z-10 rounded-full bg-crimson"
                       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                     />
                   )}
@@ -125,7 +125,7 @@ export function ContentHub({ tab, onTab, track, onClearTrack, onOpen }: Props) {
           <motion.div initial={{ opacity: 1, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
             <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-gold/30 bg-gradient-to-r from-gold/10 via-charcoal to-charcoal p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
               <p className="min-w-0 text-sm text-muted">
-                <span className="mr-2 text-[10px] font-bold uppercase tracking-[0.22em] text-gold">Binge Track</span>
+                <span className="mr-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold">Binge Track</span>
                 <span className="font-serif text-lg font-semibold text-ink">{trackInfo.title}</span>
                 <span className="ml-2">
                   {`· ${trackCounts.pods} podcast${trackCounts.pods === 1 ? '' : 's'} · ${trackCounts.explainers} briefing${
@@ -327,9 +327,6 @@ function EpisodeCard({
                 <ListOrdered className="size-3.5 text-gold/80" /> {e.chapters.length} chapters
               </span>
             )}
-            <span className="inline-flex items-center gap-1.5">
-              <FileText className="size-3.5 text-gold/80" /> Show Notes Included
-            </span>
           </div>
         </div>
       </button>

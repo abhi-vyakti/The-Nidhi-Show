@@ -130,17 +130,18 @@ export const images = {
 
 // ── Hero ─────────────────────────────────────────────────────────────────────
 export const hero = {
-  eyebrow: 'New episodes every week • Hindi & Hinglish',
-  headlineA: 'Hardwork Has No Alternatives.', // REPLACE: confirm Nidhi's exact spelling ("Hardwork" vs "Hard Work")
-  headlineB: 'Stories That Move India.',
-  hindiTagline: 'सच्ची बातचीत • निडर पत्रकारिता',
+  // TV gives a guest a soundbite; the show gives them the whole conversation. Most episodes
+  // run 60–110 minutes (audited Dec 2026), so "an hour" is the honest, conservative claim.
+  headlineA: 'TV news gave them 30 seconds.',
+  headlineB: 'Nidhi gives them an hour.',
+  hindiTagline: 'ख़बर के पीछे का इंसान',
   subheadline:
-    'Two decades in India’s biggest newsrooms: TV9 Bharatvarsh, Republic Bharat, ABP News, Zee News. Now, unhurried long-form conversations about real lives, struggles and the untold stories behind the headlines, plus sharp 5-minute briefings that cut through the noise.',
+    'For twenty years Nidhi Vasandani anchored the news on TV9 Bharatvarsh, Republic Bharat, ABP News and Zee News. Now she sits down with Shankaracharyas, Bollywood legends, investigators and people you have never heard of, and lets them finish.',
   primaryCta: 'Watch the #1 Episode',
   secondaryCta: 'Sponsor or Pitch a Guest',
-  portraitPill: '3M+ FOLLOWERS • NOIDA', // YouTube + Instagram + both Facebook accounts
+  portraitPill: '3M+ followers · Noida', // YouTube + Instagram + both Facebook accounts
   featuredEpisodeId: 'In8BIRxJEyQ', // the channel's most-watched podcast: the portrait card + primary button
-  featuredLabel: 'MOST-WATCHED PODCAST • 549K+ VIEWS',
+  featuredLabel: 'Most-watched podcast · 549K+ views',
 }
 
 // ── Authority ────────────────────────────────────────────────────────────────
@@ -157,19 +158,26 @@ export const metrics = [
   { value: '20+ Yrs', label: 'Broadcast Journalism Legacy' },
 ]
 
-export const guestArchetypes = [
-  'Shankaracharyas & Spiritual Leaders',
-  'Bollywood Legends',
-  'Padma Shri Doctors',
-  'Investigators & Lawyers',
-  'Retired Generals',
-  'Former Ambassadors',
-  'Kargil War Veterans',
-  'Economists & Politicians',
-  'Singers & Composers',
-  'Olympians',
-  'Cyber-Crime Experts',
-  'Motivational Icons',
+// Real guests from the podcast playlist (audited Dec 2026), shown in the trust strip.
+export const featuredGuests = [
+  'Shankaracharya Avimukteshwaranand',
+  'Sudha Chandran',
+  'Dr. Subramanian Swamy',
+  'Sameer Wankhede',
+  'Aniruddhacharya Ji',
+  'Somy Ali',
+  'Saina Nehwal',
+  'Anup Jalota',
+  'Suresh Oberoi',
+  'Padma Shri Dr. Mohsin Wali',
+  'Maj. Gen. GD Bakshi',
+  'Gajendra Chauhan',
+  'Adil Hussain',
+  'Babul Supriyo',
+  'Abhijeet Bhattacharya',
+  'Irom Sharmila',
+  'Vindu Dara Singh',
+  'Sonu Sharma',
 ]
 
 // ── Binge tracks ─────────────────────────────────────────────────────────────
@@ -178,7 +186,7 @@ export const bingeTracks: { id: TrackId; title: string; hindi: string; descripti
     id: 'faith-spirit',
     title: 'Faith & Spirituality',
     hindi: 'आस्था और अध्यात्म',
-    description: 'Shankaracharyas, saints and seekers on Sanatan, belief and the questions India asks in private. The show’s most-watched conversations.',
+    description: 'Shankaracharyas, saints and astrologers on Sanatan, belief and the questions people ask in private. The show’s most-watched conversations live here.',
   },
   {
     id: 'untold-stories',
@@ -729,25 +737,26 @@ export const about = {
   // Nidhi's own line, from her Instagram and Facebook bios.
   pullQuote: 'Human before everything else.',
   pullQuoteHindi: 'सबसे पहले इंसानियत',
-  studioCaption: 'The Nidhi Show studio • Noida, India',
-  studioSub: 'Where newsroom rigour meets long-form conversation.',
+  // Facts for the "then / now" card, from her verified Facebook profile and the channel.
+  then: ['Deputy Editor & anchor, TV9 Bharatvarsh', 'Republic Bharat, ABP News, Zee News', 'India News & NewsX', 'From Bhopal'],
+  now: ['The Nidhi Show: 120+ long-form episodes', 'Nidhi Explained: one story, five minutes', '3M+ followers, 137M+ YouTube views', 'Based in Noida'],
   bio: [
-    'Born and raised in Bhopal, Nidhi Vasandani has spent more than twenty years as one of the steady faces of Hindi television news. As a Deputy News Editor and Senior Anchor she has led prime-time bulletins, breaking-news marathons and election nights across TV9 Bharatvarsh, Republic Bharat, ABP News, Zee News, India News / NewsX and Sahara Samay.',
+    'Originally from Bhopal, Nidhi Vasandani has spent more than twenty years as one of the steady faces of Hindi television news. As a Deputy News Editor and Senior Anchor she has led prime-time bulletins, breaking-news marathons and election nights across TV9 Bharatvarsh, Republic Bharat, ABP News, Zee News, India News / NewsX and Sahara Samay.',
     'In 2026 she stepped away from the studio desk to go fully independent, founding The Nidhi Show: a long-form Hindi and Hinglish podcast about real human stories, struggles and emotions, now more than 120 episodes in. Alongside it, Nidhi Explained decodes the day’s biggest stories in five minutes or less.',
-    'Her own line sums up the show: human before everything else. Shankaracharyas and Bollywood legends, Padma Shri doctors and Kargil veterans, investigators and everyday fighters: each gets the time to tell their story in their own words.',
+    'Shankaracharyas and Bollywood legends, Padma Shri doctors and Kargil veterans, investigators and people who have simply lived through a lot: each gets the time to tell the story in their own words, in the language they think in.',
   ],
   pillars: [
     {
-      title: 'Calm Over Chaos',
-      body: 'No shouting matches. Just well-researched questions and the patience to let guests answer fully.',
+      title: 'Nobody gets cut off',
+      body: 'No panel, no shouting, no 30-second soundbite. Most episodes run past an hour, so guests get to finish their answers.',
     },
     {
-      title: 'Real Human Stories',
-      body: 'Shankaracharyas, Bollywood legends, Padma Shri doctors, Kargil veterans: lived experience over talking points.',
+      title: 'The person, not the headline',
+      body: 'A Shankaracharya, a dancer who lost her leg, an officer at the centre of a national case: the show asks who they are, not just what they said.',
     },
     {
-      title: 'Nidhi Explained',
-      body: 'Daily 5-minute briefings on money, policy and the world. The most-watched has reached 711K+ viewers.',
+      title: 'One story, five minutes',
+      body: 'Nidhi Explained takes one big story on money, policy or the world and makes it make sense. The most-watched reached 711K+ viewers.',
     },
   ],
 }
@@ -768,10 +777,12 @@ export const viralShorts: { id: string; title: string; views: string }[] = [
 ]
 
 // ── Media kit & sponsorship ──────────────────────────────────────────────────
+// Only facts that can be checked on the public channels (audited Dec 2026), no estimated percentages.
 export const audience = [
-  { label: 'Pan-India & Diaspora Hindi/Hinglish Reach', value: 86 },
-  { label: 'Age 22–48 Working Professionals & Youth', value: 81 },
-  { label: 'News-Anchor Trust & High-Retention Viewing', value: 74 },
+  { label: 'Language', value: 'Hindi & Hinglish' },
+  { label: 'What they watch most', value: 'Faith & spirituality, untold Bollywood stories, money explainers' },
+  { label: 'Where they follow', value: '2.6M+ on Instagram & Facebook, 337K on YouTube' },
+  { label: 'How long they stay', value: 'Most podcasts run 60–110 minutes' },
 ]
 
 // REPLACE: confirm package names, inclusions and pricing with Nidhi's team
@@ -859,7 +870,7 @@ export const NEWSLETTER_ENDPOINT = FORMSPREE_ENDPOINT
 export const TURNSTILE_SITE_KEY = '0x4AAAAAAGhFU4e8C6yjq1Xk'
 
 export const inquiry = {
-  headquarters: 'Studio Headquarters — Noida, Uttar Pradesh, India',
+  headquarters: 'Noida, Uttar Pradesh, India',
   responsePromise: 'We respond to every serious inquiry within 24 hours.',
   budgets: ['₹1–3 Lakh (pilot)', '₹3–7 Lakh (Health & Wellness tier)', '₹7–15 Lakh (Finance, EdTech & Career tier)', '₹15 Lakh+ (Defense Thought Leadership tier)', 'Not sure yet'],
   pressTypes: ['Keynote / Speaking', 'Panel Moderation', 'Press Interview', 'Event Anchoring', 'Other'],
@@ -867,9 +878,9 @@ export const inquiry = {
 
 // ── Newsletter ───────────────────────────────────────────────────────────────
 export const newsletter = {
-  title: 'The First-Hour Briefing Club',
-  hindi: 'सबसे पहले, सबसे सटीक',
-  body: 'Algorithms decide who sees a video. We’d rather you never miss one. Get every new episode and Nidhi Explained briefing in your inbox within the first hour — no spam, ever.',
+  title: 'New episodes, by email',
+  hindi: 'नया एपिसोड, सीधे आपके इनबॉक्स में',
+  body: 'One short email when a new episode or Nidhi Explained goes up. Nothing else, and you can leave any time.',
 }
 
 export const navLinks = [

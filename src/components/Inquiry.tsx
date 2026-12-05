@@ -41,7 +41,7 @@ const tabs: InquiryTab[] = ['sponsor', 'guest', 'press']
 const forms: Record<InquiryTab, FormConfig> = {
   sponsor: {
     label: 'Brand Sponsorship',
-    intro: 'Tell us about your brand and goals — we’ll reply with the full deck and available slots.',
+    intro: 'Tell us about your brand and goals. We’ll reply with the full deck and open slots.',
     prepare: 'Prepare Sponsorship Brief',
     send: 'Send Sponsorship Brief',
     briefTitle: 'Brand Sponsorship Brief — The Nidhi Show',
@@ -182,15 +182,14 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
 
   return (
     <section id="inquiry" className="relative scroll-mt-20 overflow-hidden border-t border-white/10 py-14 sm:scroll-mt-24 sm:py-20">
-      <div aria-hidden className="pointer-events-none absolute left-1/3 top-10 size-[420px] rounded-full bg-gold/5 blur-[130px]" />
       <div className="relative mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <Reveal className="min-w-0">
-          <SectionEyebrow>Work With Us</SectionEyebrow>
+          <SectionEyebrow>Contact</SectionEyebrow>
           <h2 className="mt-4 font-serif text-4xl font-bold leading-tight text-ink sm:text-5xl">
-            Let’s build something <span className="whitespace-nowrap italic text-gold">India remembers.</span>
+            Tell us what you have in mind.
           </h2>
           <p className="mt-5 max-w-md text-base leading-relaxed text-muted">
-            Brand partnerships, guest pitches, speaking and press — every message is read by the team personally.
+            Brand partnerships, guest pitches, speaking and press. Every message is read by a person on Nidhi’s team.
           </p>
 
           <ul className="mt-10 space-y-5">
@@ -263,7 +262,7 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
               {current === 'sent' ? (
                 <motion.div key={`${tab}-sent`} exit={{ opacity: 0 }} className="flex flex-col items-center px-2 py-12 text-center" role="status">
                   <SuccessCheck />
-                  <h3 className="mt-6 font-serif text-2xl font-bold text-ink">Thank you — your brief is with the team.</h3>
+                  <h3 className="mt-6 font-serif text-2xl font-bold text-ink">Thanks. Your brief is with the team.</h3>
                   <p className="mt-2 max-w-sm text-sm text-ink/80">Expect a reply within 24 hours at {v.email}.</p>
                   <button
                     type="button"
@@ -279,14 +278,14 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
                     <SuccessCheck size={56} />
                     <div className="min-w-0">
                       <h3 className="font-serif text-2xl font-bold text-ink">Your brief is ready.</h3>
-                      <p className="mt-1 text-sm text-ink/80">Send it straight to {brand.email} in one tap — every detail is already filled in.</p>
+                      <p className="mt-1 text-sm text-ink/80">Send it to {brand.email} in one tap. Every detail is already filled in.</p>
                     </div>
                   </div>
 
                   <div className="mt-6 grid gap-3 sm:grid-cols-2">
                     <a
                       href={mailHref}
-                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-crimson px-5 text-sm font-semibold text-white shadow-[0_12px_40px_-12px_rgba(200,16,46,0.9)] transition hover:bg-crimson-hover"
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-crimson px-5 text-sm font-semibold text-white transition hover:bg-crimson-hover"
                     >
                       <Mail className="size-4" /> Send Brief via Email App
                     </a>
@@ -404,7 +403,7 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
                   <button
                     type="submit"
                     disabled={current === 'sending' || current === 'verifying'}
-                    className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-crimson px-6 text-base font-semibold text-white shadow-[0_12px_40px_-12px_rgba(200,16,46,0.9)] transition hover:bg-crimson-hover disabled:opacity-70 sm:w-auto sm:text-sm"
+                    className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-crimson px-6 text-base font-semibold text-white transition hover:bg-crimson-hover disabled:opacity-70 sm:w-auto sm:text-sm"
                   >
                     {current === 'verifying' ? (shield.state === 'challenge' ? 'Tick “Verify you are human” above' : 'Verifying…') : current === 'sending' ? 'Sending…' : hasBackend ? form.send : form.prepare} <Send className="size-4" />
                   </button>
@@ -412,7 +411,7 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
                     <p className="mt-3 flex items-center gap-1.5 text-xs text-white/50">
                       <ShieldCheck className="size-3.5 shrink-0 text-emerald-400/80" />
                       {shield.state === 'error'
-                        ? 'Spam check unavailable — you can still send your brief by email.'
+                        ? 'The spam check didn’t load. You can still send your brief by email.'
                         : 'Spam-protected by Cloudflare Turnstile. No puzzles for most visitors.'}
                     </p>
                   )}

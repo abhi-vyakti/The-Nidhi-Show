@@ -25,7 +25,7 @@ export function ViralShorts() {
     <div className="mt-8 rounded-3xl border border-white/10 bg-charcoal/60 p-5 sm:p-6">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-gold">Reach on Shorts</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">Reach on Shorts</p>
           <h3 className="mt-1.5 font-serif text-2xl font-bold text-ink">
             {viralShortsSummary.over1M} Shorts past a million views
           </h3>

@@ -70,19 +70,18 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
 
   return (
     <section id="brand-fit" className="relative scroll-mt-20 overflow-hidden border-t border-white/10 py-14 sm:scroll-mt-24 sm:py-20">
-      <div aria-hidden className="pointer-events-none absolute -right-24 top-24 size-[420px] rounded-full bg-crimson/10 blur-[130px]" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <Reveal className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <SectionEyebrow>For Brand Teams</SectionEyebrow>
+            <SectionEyebrow>Proof</SectionEyebrow>
             <h2 className="mt-4 max-w-3xl font-serif text-4xl font-bold leading-tight text-ink sm:text-5xl">
               {brandName ? (
                 <>
-                  Where <span className="italic text-gold">{brandName}</span> fits on the show.
+                  Where {brandName} fits on the show.
                 </>
               ) : (
                 <>
-                  See exactly where <span className="whitespace-nowrap italic text-gold">your brand fits.</span>
+                  Check the numbers yourself.
                 </>
               )}
             </h2>
@@ -123,7 +122,7 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
           <Reveal className="mt-8 space-y-5">
             {pastPartners.length > 0 && (
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl border border-white/10 bg-charcoal/60 px-5 py-4">
-                <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-gold">Trusted by</span>
+                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">Trusted by</span>
                 {pastPartners.map((b) => (
                   <span key={b} className="font-serif text-base font-semibold text-ink/70">
                     {b}
@@ -321,11 +320,11 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
                     message: planText,
                   })
                 }
-                className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-crimson px-5 text-sm font-semibold text-white shadow-[0_12px_40px_-12px_rgba(200,16,46,0.9)] transition hover:bg-crimson-hover"
+                className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-crimson px-5 text-sm font-semibold text-white transition hover:bg-crimson-hover"
               >
                 Send This Plan to Nidhi’s Team <ArrowRight className="size-4" />
               </button>
-              <p className="mt-2 text-center text-[11px] text-white/45">Opens the sponsor brief with your plan filled in — add your details and send.</p>
+              <p className="mt-2 text-center text-[11px] text-white/45">Opens the sponsor brief with your plan filled in. Add your details and send.</p>
             </div>
           </div>
         </Reveal>

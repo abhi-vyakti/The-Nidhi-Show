@@ -22,8 +22,8 @@ function BriefingClub() {
 
   const youtube = activePlatforms.find((p) => p.key === 'youtube')
   const joinMailto = mailtoLink(
-    'Join the First-Hour Briefing Club',
-    `Please add me to the First-Hour Briefing Club.\n\nEmail: ${email.trim()}${wa && phone.trim() ? `\nWhatsApp: ${phone.trim()}` : ''}`,
+    'New episodes by email',
+    `Please email me when new episodes go up.\n\nEmail: ${email.trim()}${wa && phone.trim() ? `\nWhatsApp: ${phone.trim()}` : ''}`,
   )
 
   const submit = async (e: FormEvent) => {
@@ -55,7 +55,6 @@ function BriefingClub() {
   return (
     <Reveal>
       <div className="relative overflow-hidden rounded-3xl border border-crimson/30 bg-gradient-to-br from-[#2a0a10] via-[#150709] to-charcoal p-6 sm:p-10">
-        <div aria-hidden className="absolute -left-20 -top-24 size-72 rounded-full bg-crimson/25 blur-3xl" />
         <div className="relative grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-12">
           <div className="min-w-0">
             <p lang="hi" className="font-deva text-sm text-gold/80">
@@ -71,7 +70,7 @@ function BriefingClub() {
                 <motion.div key="sent" className="flex items-center gap-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-5" role="status">
                   <SuccessCheck size={52} />
                   <div className="min-w-0">
-                    <p className="font-serif text-xl font-bold text-ink">You’re in the club.</p>
+                    <p className="font-serif text-xl font-bold text-ink">You’re on the list.</p>
                     <p className="mt-1 text-sm text-ink/80">
                       Next episode lands in your inbox{wa && phone.trim() ? ' and on WhatsApp' : ''} within the first hour.
                     </p>
@@ -218,7 +217,7 @@ export function Footer({ onNav }: { onNav: (href: string, tab?: ContentType) => 
           </div>
 
           <div className="min-w-0">
-            <h3 className="text-[11px] font-bold uppercase tracking-[0.24em] text-gold">Explore</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">Explore</h3>
             <ul className="mt-3 space-y-0.5">
               {navLinks.map((l) => (
                 <li key={l.label}>
@@ -250,7 +249,7 @@ export function Footer({ onNav }: { onNav: (href: string, tab?: ContentType) => 
           </div>
 
           <div className="min-w-0">
-            <h3 className="text-[11px] font-bold uppercase tracking-[0.24em] text-gold">Official Channels</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">Official Channels</h3>
             <ul className="mt-3 space-y-0.5">
               {activePlatforms.map((p) => (
                 <li key={p.key}>

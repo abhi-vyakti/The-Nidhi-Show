@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, BadgeCheck, Briefcase, Download, FileText, HeartPulse, Lock, Shield, ShieldCheck, Target, X } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Briefcase, Download, FileText, HeartPulse, Lock, Shield, ShieldCheck, X } from 'lucide-react'
 import { useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { audienceAsOf } from '../data/brandDeals'
@@ -27,13 +27,13 @@ export function MediaKit({ onOpenKit }: { onOpenKit: () => void }) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <Reveal className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <SectionEyebrow>Partner With The Show</SectionEyebrow>
+            <SectionEyebrow>For Brands</SectionEyebrow>
             <h2 className="mt-4 max-w-2xl font-serif text-4xl font-bold leading-tight text-ink sm:text-5xl">
-              A trusted newsroom voice, <span className="whitespace-nowrap italic text-gold">built for brands.</span>
+              One sponsor per category. Read by a voice India already trusts.
             </h2>
           </div>
           <p className="max-w-md text-base text-muted">
-            Category-exclusive partnerships with an audience that has trusted Nidhi’s voice on national TV for two decades.
+            For the length of a deal, no competitor in your category appears on the show, and your read comes from the anchor viewers watched on national TV for twenty years.
           </p>
         </Reveal>
 
@@ -41,38 +41,15 @@ export function MediaKit({ onOpenKit }: { onOpenKit: () => void }) {
           {/* Audience */}
           <Reveal className="lg:col-span-2">
             <div className="flex h-full flex-col rounded-3xl border border-white/10 bg-charcoal p-6 sm:p-8">
-              <div className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-xl bg-crimson/15 text-crimson-hover">
-                  <Target className="size-5" />
-                </span>
-                <h3 className="font-serif text-2xl font-bold text-ink">Audience Profile</h3>
-              </div>
-              <ul className="mt-8 space-y-7">
-                {audience.map((a, i) => (
-                  <li key={a.label}>
-                    <div className="flex items-baseline justify-between gap-4">
-                      <span className="text-sm font-medium text-ink/90">{a.label}</span>
-                      <span className="font-serif text-2xl font-bold text-gold">{a.value}%</span>
-                    </div>
-                    <div
-                      className="mt-3 h-2 overflow-hidden rounded-full bg-white/5"
-                      role="progressbar"
-                      aria-label={a.label}
-                      aria-valuenow={a.value}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                    >
-                      <motion.div
-                        className="h-full rounded-full bg-gradient-to-r from-crimson to-gold"
-                        initial={{ width: '12%' }}
-                        whileInView={{ width: `${a.value}%` }}
-                        viewport={{ once: true, amount: 0, margin: '250px 0px 250px 0px' }}
-                        transition={{ duration: 1.1, delay: 0.1 + i * 0.12, ease: [0.22, 1, 0.36, 1] }}
-                      />
-                    </div>
-                  </li>
+              <h3 className="font-serif text-2xl font-bold text-ink">Who watches</h3>
+              <dl className="mt-6 divide-y divide-white/10">
+                {audience.map((a) => (
+                  <div key={a.label} className="py-3.5">
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-muted">{a.label}</dt>
+                    <dd className="mt-1 text-base text-ink/90">{a.value}</dd>
+                  </div>
                 ))}
-              </ul>
+              </dl>
               <div className="mt-auto grid grid-cols-2 gap-3 pt-8">
                 {mediaKit.scale.map((s) => (
                   <div key={s.label} className="rounded-2xl border border-white/10 bg-obsidian/60 p-4">
@@ -89,7 +66,7 @@ export function MediaKit({ onOpenKit }: { onOpenKit: () => void }) {
             <Reveal>
               <div className="rounded-3xl border border-white/10 bg-charcoal p-6 sm:p-8">
                 <h3 className="font-serif text-2xl font-bold text-ink">Category Sponsorship Packages</h3>
-                <p className="mt-1 text-sm text-muted">One partner per category — no clutter, no competing reads. Indicative investment shown.</p>
+                <p className="mt-1 text-sm text-muted">One partner per category, so there are no competing reads. Prices are indicative.</p>
                 <div className="mt-6 grid gap-4 md:grid-cols-3">
                   {sponsorPackages.map((p) => {
                     const Icon = pkgIcons[p.icon]
@@ -123,11 +100,10 @@ export function MediaKit({ onOpenKit }: { onOpenKit: () => void }) {
             {/* Media kit CTA */}
             <Reveal delay={0.05}>
               <div className="relative overflow-hidden rounded-3xl border border-crimson/30 bg-gradient-to-br from-crimson/25 via-charcoal to-charcoal p-6 sm:p-8">
-                <div aria-hidden className="absolute -right-16 -top-16 size-56 rounded-full bg-crimson/30 blur-3xl" />
                 <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h3 className="font-serif text-2xl font-bold text-ink">The 2026 Sponsor Media Kit</h3>
-                    <p className="mt-1 max-w-md text-sm text-muted">Scale, brand-safety standards, deliverables and tiers — preview it here or save the 1-page PDF.</p>
+                    <p className="mt-1 max-w-md text-sm text-muted">Reach, brand-safety standards, deliverables and tiers on one page. Preview it here or save it as a PDF.</p>
                   </div>
                   <div className="flex shrink-0 flex-col gap-2 sm:items-end">
                     <button
@@ -184,7 +160,7 @@ function KitBody({ onClose, onRequestDeck }: { onClose: () => void; onRequestDec
         className="relative h-full w-full max-w-4xl overflow-y-auto overscroll-contain bg-charcoal ring-1 ring-white/10 sm:h-auto sm:max-h-full sm:rounded-3xl"
       >
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-charcoal/90 px-5 py-2 backdrop-blur-md sm:px-7">
-          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-gold">Sponsor Media Kit • 2026</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">Sponsor Media Kit • 2026</p>
           <button
             ref={closeRef}
             type="button"
@@ -198,10 +174,10 @@ function KitBody({ onClose, onRequestDeck }: { onClose: () => void; onRequestDec
 
         <div className="p-5 sm:p-8">
           <h2 id="kit-title" className="font-serif text-3xl font-bold text-ink sm:text-4xl">
-            The Nidhi Show <span className="whitespace-nowrap italic text-gold">× Your Brand</span>
+            The Nidhi Show × your brand
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-muted sm:text-base">
-            Long-form Hindi &amp; Hinglish journalism with the credibility of a veteran prime-time anchor — and the reach of a {totalFollowers} community across YouTube ({platformStats.youtube}), Instagram ({platformStats.instagram}) and Facebook ({platformStats.facebook} page, {platformStats['facebook-profile']} profile).
+            Long-form Hindi &amp; Hinglish conversations hosted by a veteran prime-time anchor, with the reach of a {totalFollowers} community across YouTube ({platformStats.youtube}), Instagram ({platformStats.instagram}) and Facebook ({platformStats.facebook} page, {platformStats['facebook-profile']} profile).
           </p>
 
           <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -335,7 +311,7 @@ export function PrintableMediaKit({ preparedFor }: { preparedFor?: string }) {
           <ul className="mt-1.5 space-y-1 text-[9.5pt]">
             {audience.map((a) => (
               <li key={a.label}>
-                <span className="font-semibold">{a.value}%</span> {a.label}
+                <span className="font-semibold">{a.label}:</span> {a.value}
               </li>
             ))}
           </ul>

@@ -30,8 +30,7 @@ export function Reveal({
 
 export function SectionEyebrow({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <p className={`inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-gold ${className}`}>
-      <span className="h-px w-6 bg-gold/70" />
+    <p className={`text-xs font-semibold uppercase tracking-[0.14em] text-gold/90 ${className}`}>
       {children}
     </p>
   )

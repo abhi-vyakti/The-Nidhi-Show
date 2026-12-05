@@ -1,6 +1,6 @@
 import { motion, useInView } from 'framer-motion'
 import { useRef } from 'react'
-import { guestArchetypes, metrics, networks } from '../data/showData'
+import { featuredGuests, metrics, networks } from '../data/showData'
 import { Marquee } from './Marquee'
 
 export function TrustStrip() {
@@ -11,8 +11,8 @@ export function TrustStrip() {
     <section aria-label="Broadcast credentials" className="relative border-y border-white/10 bg-charcoal/40">
       {/* Networks */}
       <div className="flex flex-col gap-3 border-b border-white/10 py-5 md:flex-row md:items-center md:gap-0">
-        <p className="shrink-0 px-4 text-center text-[10px] font-bold uppercase tracking-[0.28em] text-gold sm:px-6 md:border-r md:border-white/10 md:pr-6 md:text-left lg:pl-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]">
-          Formerly Anchor &amp; Journalist at:
+        <p className="shrink-0 px-4 text-center text-xs font-semibold uppercase tracking-[0.14em] text-gold sm:px-6 md:border-r md:border-white/10 md:pr-6 md:text-left lg:pl-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]">
+          Anchored at
         </p>
         <Marquee duration={38} className="min-w-0 flex-1">
           {networks.map((n) => (
@@ -20,7 +20,7 @@ export function TrustStrip() {
               <span className="px-6 font-serif text-base font-semibold tracking-[0.16em] text-white/45 grayscale transition hover:text-white/80 sm:px-8 sm:text-lg">
                 {n}
               </span>
-              <span className="text-crimson/70">•</span>
+              <span aria-hidden className="text-white/20">/</span>
             </span>
           ))}
         </Marquee>
@@ -49,14 +49,15 @@ export function TrustStrip() {
       </div>
 
       {/* Guest archetypes */}
-      <div className="border-t border-white/10 py-5">
-        <Marquee duration={50} reverse>
-          {guestArchetypes.map((g) => (
+      <div className="flex flex-col gap-3 border-t border-white/10 py-5 md:flex-row md:items-center md:gap-0">
+        <p className="shrink-0 px-4 text-center text-xs font-semibold uppercase tracking-[0.14em] text-gold sm:px-6 md:border-r md:border-white/10 md:pr-6 md:text-left lg:pl-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]">
+          Recent guests
+        </p>
+        <Marquee duration={70} reverse className="min-w-0 flex-1">
+          {featuredGuests.map((g) => (
             <span key={g} className="flex items-center">
-              <span className="mx-2 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-muted">
-                <span className="mr-2 text-gold">✦</span>
-                {g}
-              </span>
+              <span className="whitespace-nowrap px-5 text-sm text-ink/70 sm:text-base">{g}</span>
+              <span aria-hidden className="text-white/20">/</span>
             </span>
           ))}
         </Marquee>

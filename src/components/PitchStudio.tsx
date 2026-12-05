@@ -169,7 +169,7 @@ export function PitchStudio({ onExit }: { onExit: () => void }) {
       <header className="sticky top-0 z-40 border-b border-white/10 bg-obsidian/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-gold">Internal · Team only</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">Internal · Team only</p>
             <h1 className="font-serif text-xl font-bold sm:text-2xl">Pitch Studio</h1>
           </div>
           <button type="button" onClick={onExit} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/15 px-4 text-sm font-semibold hover:border-gold hover:text-gold">

@@ -14,11 +14,7 @@ type Props = {
 
 export function Wordmark({ className = '' }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <span className="relative flex size-2.5">
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-crimson opacity-70" />
-        <span className="relative inline-flex size-2.5 rounded-full bg-crimson" />
-      </span>
+    <span className={`inline-flex items-center ${className}`}>
       <span className="font-serif text-[15px] font-bold tracking-[0.18em] text-ink sm:text-base">{brand.wordmark}</span>
     </span>
   )
@@ -134,7 +130,7 @@ export function Navbar({ onNav, onPartner, hubTab, trackActive }: Props) {
             type="button"
             onClick={onPartner}
             aria-current={section === 'inquiry' ? 'location' : undefined}
-            className="hidden min-h-11 items-center gap-2 rounded-full bg-crimson px-5 text-sm font-semibold text-white shadow-[0_8px_30px_-8px_rgba(200,16,46,0.7)] transition hover:bg-crimson-hover sm:inline-flex"
+            className="hidden min-h-11 items-center gap-2 rounded-full bg-crimson px-5 text-sm font-semibold text-white transition hover:bg-crimson-hover sm:inline-flex"
           >
             Partner With Us
             <ArrowRight className="size-4" />
