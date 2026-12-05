@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, Copy, Mail, PenLine, Send, ShieldCheck } from 'lucide-react'
+import { Check, Copy, Lock, Mail, PenLine, Send } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { packageOptions } from '../data/brandDeals'
 import { brand, FORMSPREE_ENDPOINT, inquiry, TURNSTILE_SITE_KEY } from '../data/showData'
@@ -414,10 +414,10 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
                   </button>
                   {hasBackend && shield.enabled && (
                     <p className="mt-3 flex items-center gap-1.5 text-xs text-white/50">
-                      <ShieldCheck className="size-3.5 shrink-0 text-emerald-400/80" />
+                      <Lock className="size-3.5 shrink-0 text-gold/70" />
                       {shield.state === 'error'
                         ? 'The spam check didn’t load. You can still send your brief by email.'
-                        : 'Spam-protected by Cloudflare Turnstile. Most visitors pass without a puzzle.'}
+                        : 'Only Nidhi’s team reads this. You won’t be added to any mailing list.'}
                     </p>
                   )}
                   {!hasBackend && (
