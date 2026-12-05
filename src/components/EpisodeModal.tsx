@@ -298,7 +298,7 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
                         }`}
                       >
                         <span
-                          className={`shrink-0 rounded-md px-2 py-1 font-mono text-xs font-semibold ${
+                          className={`shrink-0 rounded-md px-2 py-1 text-xs font-semibold tabular-nums ${
                             active ? 'bg-crimson text-white' : 'bg-white/5 text-gold'
                           }`}
                         >

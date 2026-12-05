@@ -8,14 +8,13 @@ import { Reveal, SectionEyebrow } from './Reveal'
 const chapters = story.chapters
 const N = chapters.length
 
-const pad = (n: number) => String(n).padStart(2, '0')
-/** 0:30, 12:05, 1:00:00: the way a runtime is written on YouTube. */
-const runtime = (s: number) => {
+/** Airtime the way a person says it: 30 sec, 12 min, 60 min. */
+const airtime = (s: number) => {
   const t = Math.round(s)
-  const h = Math.floor(t / 3600)
-  const m = Math.floor((t % 3600) / 60)
-  return h ? `${h}:${pad(m)}:${pad(t % 60)}` : `${m}:${pad(t % 60)}`
+  return t < 60 ? `${t} sec` : `${Math.floor(t / 60)} min`
 }
+/** Site serif with lining, fixed-width figures, so the counter doesn't wobble. */
+const figure = 'font-serif font-bold leading-none [font-variant-numeric:lining-nums_tabular-nums]'
 /** Share of the hour bar a 30-second soundbite takes up (under 1%). */
 const SOUNDBITE_SHARE = story.startSeconds / story.endSeconds
 
@@ -23,7 +22,7 @@ const SOUNDBITE_SHARE = story.startSeconds / story.endSeconds
  * About Nidhi, then her story as four clips on an edit timeline, then a fork for brands and
  * guests. Nothing pins or hijacks the scroll: the clip bars fill as the timeline passes
  * through the viewport. Above it, two bars compare a 30-second TV soundbite with her
- * an hour on the show; the hour bar grows and its runtime counts up to 1:00:00.
+ * an hour on the show; the hour bar grows and its airtime counts up to 60 min.
  */
 export function About() {
   return (
@@ -69,7 +68,7 @@ function StoryTimeline() {
   const reduce = useReducedMotion()
   const inView = useInView(ref, { once: true, margin: '0px 0px -30% 0px' })
   const seconds = useMotionValue(story.startSeconds)
-  const tc = useTransform(seconds, runtime)
+  const tc = useTransform(seconds, airtime)
   const episodeBar = useTransform(seconds, [story.startSeconds, story.endSeconds], [SOUNDBITE_SHARE, 1])
   // Clip bars fill while the timeline travels from the lower part of the screen to the middle.
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.9', 'end 0.55'] })
@@ -89,18 +88,18 @@ function StoryTimeline() {
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-10">
         <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-gold/90">The story so far</h3>
         {/* Airtime, to scale: what TV gives a guest vs. an hour on the show. */}
-        <dl className="grid w-full max-w-md grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 text-xs sm:text-sm">
+        <dl className="grid w-full max-w-md grid-cols-[auto_minmax(0,1fr)_4.25rem] items-center gap-x-3 gap-y-3 text-xs sm:text-sm">
           <dt className="text-muted">A TV news soundbite</dt>
           <dd aria-hidden className="h-1.5 rounded-full bg-white/10">
             <span className="block h-full w-[3px] rounded-full bg-crimson" />
           </dd>
-          <dd className="text-right font-mono tabular-nums text-muted">0:30</dd>
+          <dd className={`text-right text-base text-muted sm:text-lg ${figure}`}>30 sec</dd>
 
           <dt className="text-ink">An hour on The Nidhi Show</dt>
           <dd aria-hidden className="h-1.5 overflow-hidden rounded-full bg-white/10">
             <motion.span className="block h-full origin-left rounded-full bg-gold" style={{ scaleX: episodeBar }} />
           </dd>
-          <dd className="text-right font-mono tabular-nums text-ink">
+          <dd className={`text-right text-base text-gold sm:text-lg ${figure}`}>
             <motion.span>{tc}</motion.span>
           </dd>
         </dl>
