@@ -36,7 +36,6 @@ export function About() {
               <p lang="hi" className="mt-3 font-deva-display text-xl leading-snug text-gold/85 sm:text-2xl">
                 {about.pullQuoteHindi}
               </p>
-              <cite className="mt-3 block text-sm not-italic text-muted">From Nidhi’s Instagram and Facebook bio</cite>
             </blockquote>
           </Reveal>
 

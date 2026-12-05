@@ -891,8 +891,9 @@ export const audience = [
 export const sponsorPackages = [
   {
     title: 'Health & Wellness Partner',
-    alignment: 'Aligned with Padma Shri Dr. Mohsin Wali',
-    icon: 'health' as const,
+    forBrands: 'For hospitals, diagnostics, insurers and wellness brands.',
+    /** The episode the card shows: the kind of conversation the read runs in. */
+    episodeId: '1ipJLMDhNj8',
     budget: '₹3–7 Lakh',
     term: 'per quarter',
     exclusivity: '90-day category exclusivity',
@@ -905,8 +906,8 @@ export const sponsorPackages = [
   },
   {
     title: 'Finance, EdTech & Career Partner',
-    alignment: 'Aligned with 548K+ money explainers, Sonu Sharma & 1.4M+ youth Shorts',
-    icon: 'career' as const,
+    forBrands: 'For fintech, investing apps, EdTech and upskilling.',
+    episodeId: '1wQVKUFgA2Y',
     budget: '₹7–15 Lakh',
     term: 'per quarter',
     exclusivity: '90-day category exclusivity',
@@ -918,9 +919,9 @@ export const sponsorPackages = [
     ],
   },
   {
-    title: 'National & Defense Thought Leadership Partner',
-    alignment: 'Aligned with Maj. Gen. GD Bakshi, Amb. Deepak Vohra & Kargil veterans',
-    icon: 'defense' as const,
+    title: 'Defence & Nation-building Partner',
+    forBrands: 'For PSUs, defence and aerospace makers, and public campaigns.',
+    episodeId: 'fed547_nFss',
     budget: '₹15 Lakh+',
     term: 'per half-year',
     exclusivity: '6-month category exclusivity',
@@ -974,7 +975,7 @@ export const TURNSTILE_SITE_KEY = '0x4AAAAAAGhFU4e8C6yjq1Xk'
 export const inquiry = {
   headquarters: 'Noida, Uttar Pradesh, India',
   responsePromise: 'We respond to every serious inquiry within 24 hours.',
-  budgets: ['₹1–3 Lakh (pilot)', '₹3–7 Lakh (Health & Wellness tier)', '₹7–15 Lakh (Finance, EdTech & Career tier)', '₹15 Lakh+ (Defense Thought Leadership tier)', 'Not sure yet'],
+  budgets: ['₹1–3 Lakh (pilot)', '₹3–7 Lakh (Health & Wellness tier)', '₹7–15 Lakh (Finance, EdTech & Career tier)', '₹15 Lakh+ (Defence & Nation-building tier)', 'Not sure yet'],
   pressTypes: ['Keynote / Speaking', 'Panel Moderation', 'Press Interview', 'Event Anchoring', 'Other'],
 }
 

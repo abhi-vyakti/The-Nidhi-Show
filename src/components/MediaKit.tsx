@@ -1,16 +1,25 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, BadgeCheck, Download, FileText, Lock, ShieldCheck, X } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Check, Download, FileText, Lock, Play, ShieldCheck, X } from 'lucide-react'
 import { useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { audienceAsOf } from '../data/brandDeals'
-import { activePlatforms, audience, brand, mediaKit, platformStats, sponsorPackages, totalFollowers } from '../data/showData'
+import { activePlatforms, audience, brand, findEpisode, mediaKit, platformStats, sponsorPackages, totalFollowers, type Episode } from '../data/showData'
 import { useModalBehaviour } from './EpisodeModal'
 import { Reveal, SectionEyebrow } from './Reveal'
+import { YouTubeThumb } from './YouTubeThumb'
 
 /** Built by scripts/media-kit-pdf.mjs on every deploy, from the same data as the page. */
 export const MEDIA_KIT_PDF = './The-Nidhi-Show-Sponsor-Media-Kit-2026.pdf'
 
-export function MediaKit({ onOpenKit }: { onOpenKit: () => void }) {
+export function MediaKit({
+  onOpenKit,
+  onOpenEpisode,
+  onBook,
+}: {
+  onOpenKit: () => void
+  onOpenEpisode: (e: Episode) => void
+  onBook: (packageIndex: number) => void
+}) {
   return (
     <section id="media-kit" className="relative scroll-mt-20 border-t border-white/10 bg-charcoal/30 py-14 sm:scroll-mt-24 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -26,20 +35,30 @@ export function MediaKit({ onOpenKit }: { onOpenKit: () => void }) {
           </p>
         </Reveal>
 
+        {/* The three packages get the full width: they are what this section sells. */}
+        <div className="mt-10 grid gap-5 lg:grid-cols-3">
+          {sponsorPackages.map((p, i) => (
+            <Reveal key={p.title} delay={0.08 * i} className="h-full">
+              <PackageCard pkg={p} onOpenEpisode={onOpenEpisode} onBook={() => onBook(i)} />
+            </Reveal>
+          ))}
+        </div>
+        <p className="mt-4 text-sm text-muted">Prices are indicative. Final scope and dates are agreed on a short call.</p>
+
         <div className="mt-10 grid gap-5 lg:grid-cols-5">
           {/* Audience */}
-          <Reveal className="lg:col-span-2">
+          <Reveal className="lg:col-span-3">
             <div className="flex h-full flex-col rounded-3xl border border-white/10 bg-charcoal p-6 sm:p-8">
               <h3 className="font-serif text-2xl font-bold text-ink">Who watches</h3>
-              <dl className="mt-6 divide-y divide-white/10">
+              <dl className="mt-4 grid divide-y divide-white/10 sm:grid-cols-2 sm:gap-x-8 sm:divide-y-0">
                 {audience.map((a) => (
-                  <div key={a.label} className="py-3.5">
+                  <div key={a.label} className="py-3.5 sm:border-t sm:border-white/10">
                     <dt className="text-xs font-semibold uppercase tracking-wider text-muted">{a.label}</dt>
                     <dd className="mt-1 text-base text-ink/90">{a.value}</dd>
                   </div>
                 ))}
               </dl>
-              <div className="mt-auto grid grid-cols-2 gap-3 pt-8">
+              <div className="mt-auto grid grid-cols-2 gap-3 pt-6 sm:grid-cols-4">
                 {mediaKit.scale.map((s) => (
                   <div key={s.label} className="rounded-2xl border border-white/10 bg-obsidian/60 p-4">
                     <p className="font-serif text-2xl font-bold text-ink">{s.value}</p>
@@ -50,71 +69,117 @@ export function MediaKit({ onOpenKit }: { onOpenKit: () => void }) {
             </div>
           </Reveal>
 
-          <div className="flex min-w-0 flex-col gap-5 lg:col-span-3">
-            {/* Packages with concrete tier deliverables */}
-            <Reveal>
-              <div className="rounded-3xl border border-white/10 bg-charcoal p-6 sm:p-8">
-                <h3 className="font-serif text-2xl font-bold text-ink">Category Sponsorship Packages</h3>
-                <p className="mt-1 text-sm text-muted">One partner per category, so there are no competing reads. Prices are indicative.</p>
-                <div className="mt-6 grid gap-4 md:grid-cols-3">
-                  {sponsorPackages.map((p) => {
-                    return (
-                      <div key={p.title} className="flex flex-col rounded-2xl border border-white/10 bg-obsidian/60 p-5 transition hover:border-gold/40">
-                        <h4 className="font-serif text-lg font-bold leading-snug text-ink">{p.title}</h4>
-                        <p className="mt-1.5 text-xs leading-relaxed text-gold/80">{p.alignment}</p>
-                        <p className="mt-4 font-serif text-2xl font-bold text-ink">
-                          {p.budget}
-                          <span className="ml-1.5 font-sans text-xs font-medium text-muted">{p.term}</span>
-                        </p>
-                        <ul className="mt-4 space-y-2 border-t border-white/10 pt-4">
-                          {p.deliverables.map((d) => (
-                            <li key={d} className="flex gap-2 text-xs leading-relaxed text-muted">
-                              <BadgeCheck className="mt-0.5 size-3.5 shrink-0 text-crimson-hover" />
-                              {d}
-                            </li>
-                          ))}
-                        </ul>
-                        <p className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[11px] font-semibold uppercase tracking-wider text-ink/70">
-                          <Lock className="size-3 text-gold" /> {p.exclusivity}
-                        </p>
-                      </div>
-                    )
-                  })}
-                </div>
+          {/* Media kit CTA */}
+          <Reveal delay={0.05} className="lg:col-span-2">
+            <div className="flex h-full flex-col justify-between gap-6 rounded-3xl border border-crimson/30 bg-gradient-to-br from-crimson/25 via-charcoal to-charcoal p-6 sm:p-8">
+              <div>
+                <h3 className="font-serif text-2xl font-bold text-ink">The 2026 Sponsor Media Kit</h3>
+                <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">One page to forward to your team or your client.</p>
+                <ul className="mt-5 space-y-2.5">
+                  {['Reach on YouTube, Instagram and Facebook', 'Who watches and how long they stay', 'Brand-safety standards', 'All three packages, with prices'].map((t) => (
+                    <li key={t} className="flex gap-3 text-sm text-ink/85">
+                      <Check className="mt-0.5 size-4 shrink-0 text-gold" />
+                      {t}
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </Reveal>
-
-            {/* Media kit CTA */}
-            <Reveal delay={0.05}>
-              <div className="relative overflow-hidden rounded-3xl border border-crimson/30 bg-gradient-to-br from-crimson/25 via-charcoal to-charcoal p-6 sm:p-8">
-                <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <h3 className="font-serif text-2xl font-bold text-ink">The 2026 Sponsor Media Kit</h3>
-                    <p className="mt-1 max-w-md text-sm text-muted">Reach, brand-safety standards, deliverables and tiers on one page. Preview it here or download the PDF.</p>
-                  </div>
-                  <div className="flex shrink-0 flex-col gap-2 sm:items-end">
-                    <button
-                      type="button"
-                      onClick={onOpenKit}
-                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-obsidian transition hover:bg-gold"
-                    >
-                      <FileText className="size-4" /> Preview Sponsor Media Kit
-                    </button>
-                    <a
-                      href={MEDIA_KIT_PDF}
-                      download
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-ink/80 transition hover:text-gold"
-                    >
-                      <Download className="size-4" /> Download 1-Page PDF
-                    </a>
-                  </div>
-                </div>
+              <div className="flex flex-col gap-2 sm:flex-row lg:flex-col xl:flex-row">
+                <a
+                  href={MEDIA_KIT_PDF}
+                  download
+                  className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-obsidian transition hover:bg-gold"
+                >
+                  <Download className="size-4" /> Download the PDF
+                </a>
+                <button
+                  type="button"
+                  onClick={onOpenKit}
+                  className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-white/15 px-6 text-sm font-semibold text-ink transition hover:border-gold/60 hover:text-gold"
+                >
+                  <FileText className="size-4" /> Preview it here
+                </button>
               </div>
-            </Reveal>
-          </div>
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>
+  )
+}
+
+/**
+ * One package: a real episode on top (the kind of conversation the read runs in), then who
+ * it is for, the price, exclusivity, what is included, and a button that opens the sponsor
+ * brief with this package picked. Below lg the card lies on its side, episode on the left.
+ */
+function PackageCard({
+  pkg: p,
+  onOpenEpisode,
+  onBook,
+}: {
+  pkg: (typeof sponsorPackages)[number]
+  onOpenEpisode: (e: Episode) => void
+  onBook: () => void
+}) {
+  const ep = findEpisode(p.episodeId)
+  return (
+    <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-charcoal transition duration-300 hover:-translate-y-1 hover:border-gold/40 hover:shadow-2xl hover:shadow-black/60 md:flex-row lg:flex-col">
+      {ep && (
+        <button
+          type="button"
+          onClick={() => onOpenEpisode(ep)}
+          aria-label={`Play episode: ${ep.title}, with ${ep.guest}`}
+          className="flex w-full shrink-0 flex-col self-start text-left md:w-2/5 md:pb-6 md:pl-6 md:pt-6 lg:w-full lg:p-0"
+        >
+          <span className="relative block aspect-video w-full overflow-hidden md:rounded-2xl lg:rounded-none">
+            <span className="absolute inset-0">
+              <YouTubeThumb id={ep.id} maxres={ep.hasMaxresThumb !== false} className="transition duration-500 group-hover:scale-[1.03]" />
+            </span>
+            <span aria-hidden className="absolute right-3 top-3 grid size-11 place-items-center rounded-full bg-black/60 backdrop-blur-sm transition group-hover:bg-crimson">
+              <Play className="ml-0.5 size-4 fill-white text-white" />
+            </span>
+          </span>
+          {/* The kind of conversation the read sits in, said plainly. */}
+          <span className="block border-b border-white/10 bg-obsidian/60 px-6 py-3 sm:px-7 md:rounded-none md:border-b-0 md:bg-transparent md:px-0 lg:border-b lg:bg-obsidian/60 lg:px-7">
+            <span className="block text-xs text-muted">Your read runs in conversations like this one with</span>
+            <span className="mt-0.5 block truncate text-sm font-semibold text-ink">{ep.guest}</span>
+          </span>
+        </button>
+      )}
+
+      <div className="flex flex-1 flex-col p-6 sm:p-7">
+        <h3 className="font-serif text-2xl font-bold leading-tight text-ink">{p.title}</h3>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted">{p.forBrands}</p>
+
+        <p className="mt-6 flex flex-wrap items-baseline gap-x-2">
+          <span className="font-serif text-4xl font-bold leading-none text-gold [font-variant-numeric:lining-nums]">{p.budget}</span>
+          <span className="text-sm text-muted">{p.term}</span>
+        </p>
+        <p className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full border border-gold/25 bg-gold/[0.06] px-3 py-1 text-xs font-semibold text-gold">
+          <Lock className="size-3" /> {p.exclusivity[0].toUpperCase() + p.exclusivity.slice(1)}
+        </p>
+
+        <ul className="mt-6 space-y-3 border-t border-white/10 pt-6">
+          {p.deliverables.map((d) => (
+            <li key={d} className="flex gap-3 text-sm leading-relaxed text-ink/80">
+              <Check className="mt-0.5 size-4 shrink-0 text-gold" />
+              {d}
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-auto pt-7">
+          <button
+            type="button"
+            onClick={onBook}
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-white/15 px-6 text-sm font-semibold text-ink transition hover:border-crimson hover:bg-crimson hover:text-white group-hover:border-crimson/60"
+          >
+            Book this category <ArrowRight className="size-4" />
+          </button>
+        </div>
+      </div>
+    </article>
   )
 }
 
@@ -328,7 +393,7 @@ export function PrintableMediaKit({ preparedFor }: { preparedFor?: string }) {
           {sponsorPackages.map((p) => (
             <div key={p.title} className="rounded border border-neutral-300 p-2.5">
               <p className="text-[10pt] font-bold leading-tight">{p.title}</p>
-              <p className="mt-0.5 text-[8.5pt] text-neutral-600">{p.alignment}</p>
+              <p className="mt-0.5 text-[8.5pt] text-neutral-600">{p.forBrands}</p>
               <p className="mt-1.5 text-[11pt] font-bold text-[#C8102E]">
                 {p.budget} <span className="text-[8.5pt] font-normal text-neutral-600">{p.term}</span>
               </p>

@@ -17,7 +17,7 @@ import { PreviewBar } from './components/PreviewBar'
 import { ProposalBanner } from './components/ProposalBanner'
 import { TrustStrip } from './components/TrustStrip'
 import { packageOptionLabel } from './data/brandDeals'
-import { brand, findEpisode, hero, type ContentType, type Episode, type TrackId } from './data/showData'
+import { brand, findEpisode, hero, inquiry, type ContentType, type Episode, type TrackId } from './data/showData'
 import { readProposal } from './lib/proposal'
 import { scrollToId } from './lib/scroll'
 
@@ -123,7 +123,14 @@ function Site() {
             goToInquiry('sponsor')
           }}
         />
-        <MediaKit onOpenKit={() => setKitOpen(true)} />
+        <MediaKit
+          onOpenKit={() => setKitOpen(true)}
+          onOpenEpisode={(e) => openEpisode(e)}
+          onBook={(i) => {
+            setPrefill({ nonce: Date.now(), values: { package: packageOptionLabel(i), budget: inquiry.budgets[i + 1] } })
+            goToInquiry('sponsor')
+          }}
+        />
         <PartnerProcess onStart={() => goToInquiry('sponsor')} />
         <Guests onPitch={() => goToInquiry('guest')} onWatch={() => openEpisode(findEpisode(hero.featuredEpisodeId)!)} />
         <Inquiry tab={inquiryTab} onTab={setInquiryTab} prefill={prefill} />
