@@ -2,9 +2,10 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Clock, ExternalLink, Link2, ListOrdered, Play, X } from 'lucide-react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import { brand, embedUrl, getPlatform, watchUrl, type Episode, youtubeSubscribeUrl } from '../data/showData'
+import { brand, embedUrl, getPlatform, watchUrl, type Episode } from '../data/showData'
 import { copyText } from '../lib/scroll'
 import { SpotifyIcon, YouTubeIcon } from './PlatformIcons'
+import { SubscribeLink } from './SubscribeLink'
 
 type Props = {
   episode: Episode | null
@@ -168,14 +169,9 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
           >
             Watch on YouTube <ExternalLink className="size-3.5 opacity-70" />
           </a>
-          <a
-            href={youtubeSubscribeUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 liquid-press rounded-full bg-crimson px-3.5 text-xs font-semibold text-white transition hover:bg-crimson-hover sm:min-h-10 sm:px-4"
-          >
+          <SubscribeLink className="inline-flex min-h-11 shrink-0 items-center gap-1.5 liquid-press rounded-full bg-crimson px-3.5 text-xs font-semibold text-white transition hover:bg-crimson-hover sm:min-h-10 sm:px-4">
             <YouTubeIcon className="size-4" /> Subscribe
-          </a>
+          </SubscribeLink>
           <button
             type="button"
             onClick={share}

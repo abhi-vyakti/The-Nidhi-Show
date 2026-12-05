@@ -1,13 +1,14 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, ArrowUp, Mail, MapPin, MessageCircle } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { activePlatforms, brand, navLinks, NEWSLETTER_ENDPOINT, newsletter, platformStats, TURNSTILE_SITE_KEY, type ContentType, youtubeSubscribeUrl } from '../data/showData'
+import { activePlatforms, brand, navLinks, NEWSLETTER_ENDPOINT, newsletter, platformStats, TURNSTILE_SITE_KEY, type ContentType } from '../data/showData'
 import { mailtoLink, postForm } from '../lib/handoff'
 import { scrollToTop } from './BackToTop'
 import { PlatformIcon, YouTubeIcon } from './PlatformIcons'
 import { Wordmark } from './Navbar'
 import { Reveal } from './Reveal'
 import { Honeypot, isBot, useTurnstile } from './SpamShield'
+import { SubscribeLink } from './SubscribeLink'
 import { SuccessCheck } from './SuccessCheck'
 
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -93,14 +94,9 @@ function BriefingClub() {
                       <Mail className="size-4" /> Send Join Request
                     </a>
                     {youtube && (
-                      <a
-                        href={youtubeSubscribeUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold text-ink transition hover:border-gold hover:text-gold"
-                      >
+                      <SubscribeLink className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold text-ink transition hover:border-gold hover:text-gold">
                         <YouTubeIcon className="size-4" /> Subscribe on YouTube
-                      </a>
+                      </SubscribeLink>
                     )}
                   </div>
                 </motion.div>
