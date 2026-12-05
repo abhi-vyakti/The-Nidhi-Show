@@ -16,6 +16,7 @@ import {
 } from '../data/brandDeals'
 import { findEpisode, inquiry, sponsorPackages, type Episode } from '../data/showData'
 import { Reveal, SectionEyebrow } from './Reveal'
+import { ViralShorts } from './ViralShorts'
 import { YouTubeThumb } from './YouTubeThumb'
 
 type Props = {
@@ -93,7 +94,7 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
 
         {/* Verifiable proof — every number links to its public source */}
         <Reveal className="mt-10">
-          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             {verifiableProof.map((p) => (
               <li key={p.label} className="min-w-0">
                 <a
@@ -115,6 +116,7 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
             <BadgeCheck className="size-3.5 text-emerald-400/80" />
             Audience data as of {audienceAsOf}. Every number links to the public page where you can check it.
           </p>
+          <ViralShorts />
         </Reveal>
 
         {(pastPartners.length > 0 || caseStudies.length > 0 || testimonials.length > 0) && (

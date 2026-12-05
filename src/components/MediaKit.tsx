@@ -3,7 +3,7 @@ import { ArrowRight, BadgeCheck, Briefcase, Download, FileText, HeartPulse, Lock
 import { useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { audienceAsOf } from '../data/brandDeals'
-import { activePlatforms, audience, brand, mediaKit, platformStats, sponsorPackages } from '../data/showData'
+import { activePlatforms, audience, brand, mediaKit, platformStats, sponsorPackages, totalFollowers } from '../data/showData'
 import { useModalBehaviour } from './EpisodeModal'
 import { Reveal, SectionEyebrow } from './Reveal'
 
@@ -201,7 +201,7 @@ function KitBody({ onClose, onRequestDeck }: { onClose: () => void; onRequestDec
             The Nidhi Show <span className="whitespace-nowrap italic text-gold">× Your Brand</span>
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-muted sm:text-base">
-            Long-form Hindi &amp; Hinglish journalism with the credibility of a veteran prime-time anchor — and the reach of a 1.5M+ community across YouTube (333K+) and Instagram (1.2M+).
+            Long-form Hindi &amp; Hinglish journalism with the credibility of a veteran prime-time anchor — and the reach of a {totalFollowers} community across YouTube ({platformStats.youtube}), Instagram ({platformStats.instagram}) and Facebook ({platformStats.facebook} page, {platformStats['facebook-profile']} profile).
           </p>
 
           <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -314,8 +314,9 @@ export function PrintableMediaKit({ preparedFor }: { preparedFor?: string }) {
       </header>
 
       <p className="mt-3 text-[10.5pt]">
-        Long-form Hindi &amp; Hinglish journalism with the credibility of a 20+ year prime-time news anchor — TV9 Bharatvarsh, Republic Bharat, ABP News,
-        Zee Business, India News and Sahara Samay — now independent and digital-first.
+        Long-form Hindi &amp; Hinglish conversations about real human stories, with the credibility of a 20+ year prime-time news anchor (TV9 Bharatvarsh,
+        Republic Bharat, ABP News, Zee News, India News / NewsX and Sahara Samay), now independent and digital-first. Most-watched podcast: 549K+ views.
+        Top Short: 7M+ views.
       </p>
 
       <section className="mt-4 grid grid-cols-4 gap-2">
@@ -326,7 +327,7 @@ export function PrintableMediaKit({ preparedFor }: { preparedFor?: string }) {
           </div>
         ))}
       </section>
-      <p className="mt-1 text-right text-[7.5pt] text-neutral-500">Audience data as of {audienceAsOf} · verify live on YouTube and Instagram</p>
+      <p className="mt-1 text-right text-[7.5pt] text-neutral-500">Audience data as of {audienceAsOf} · verify live on YouTube, Instagram and Facebook</p>
 
       <section className="mt-4 grid grid-cols-2 gap-5">
         <div>

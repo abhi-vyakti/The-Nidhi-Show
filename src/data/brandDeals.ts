@@ -14,9 +14,9 @@
  *     (and their legal teams) look for creators who already follow it.
  * ─────────────────────────────────────────────────────────────────────────────
  */
-import { getPlatform, platformStats, sponsorPackages } from './showData'
+import { getPlatform, platformStats, sponsorPackages, viralShortsSummary } from './showData'
 
-export type BrandCategoryKey = 'health' | 'fintech' | 'edtech' | 'defence' | 'consumer' | 'public'
+export type BrandCategoryKey = 'devotional' | 'health' | 'fintech' | 'edtech' | 'consumer' | 'defence' | 'public'
 
 export interface BrandCategory {
   key: BrandCategoryKey
@@ -36,13 +36,24 @@ export interface BrandCategory {
 
 export const brandCategories: BrandCategory[] = [
   {
+    key: 'devotional',
+    label: 'Devotional, Astrology & Ayurveda',
+    short: 'Devotional',
+    angle:
+      'Faith is the show’s biggest draw: the Shankaracharya conversation (549K+ views), Aniruddhacharya Ji (185K+) and Dr. Y. Rakhi (109K+), watched by families who spend on puja, astrology and Ayurveda.',
+    integration: 'A host read inside a festival special (Navratri, Diwali, Mahashivratri) plus a Reels series cut from the episode.',
+    proofEpisodes: ['In8BIRxJEyQ', 'wt6A2_uzFYc', 'xoDz4jQ_24U'],
+    packageIndex: null,
+    prospectTypes: ['Devotional & puja apps', 'Astrology platforms', 'Ayurveda & herbal brands', 'Spiritual tourism & pilgrimages', 'Festive & ethnic wear'],
+  },
+  {
     key: 'health',
     label: 'Health, Diagnostics & Insurance',
     short: 'Health',
     angle:
-      'Doctor-led conversations with Padma Shri specialists, told in Hindi to families who make health and insurance decisions together.',
+      'A Padma Shri cardiologist who has treated three Presidents, and a health-insurance explainer that reached 548K+ viewers, told in Hindi to families who make these decisions together.',
     integration: 'A 60–90s host read inside a doctor episode, plus a myth-busting Short that drives to a check-up or policy page.',
-    proofEpisodes: ['1ipJLMDhNj8', 'zM6gXN7Enls'],
+    proofEpisodes: ['1ipJLMDhNj8', 'ZFt61A1DVZY'],
     packageIndex: 0,
     prospectTypes: ['Diagnostic lab chains', 'Health & term insurers', 'Hospital networks', 'Nutrition & wellness D2C', 'Health-tech apps'],
   },
@@ -51,52 +62,52 @@ export const brandCategories: BrandCategory[] = [
     label: 'Fintech, Investing & Insurance',
     short: 'Fintech',
     angle:
-      'Working professionals and first-time investors who trust a newsroom voice to explain money without the hype.',
+      'Money explainers that reach hundreds of thousands (548K+ on insurance rules, 130K+ on the rupee and gold) plus long-form on cyber fraud and the economy.',
     integration: 'A Nidhi Explained money briefing (e.g. “What a SIP really costs you”) with a pinned, UTM-tracked app link.',
-    proofEpisodes: ['u8lq0lkmdjI', '1wQVKUFgA2Y', 'zM6gXN7Enls'],
+    proofEpisodes: ['ZFt61A1DVZY', 'ulpzRUqsGHY', '71uuw8rTwLc', 'DaYf3EW77l8'],
     packageIndex: 1,
-    prospectTypes: ['Stock-broking & investing apps', 'Mutual fund houses', 'Neo-banks & credit cards', 'Insurance aggregators', 'Personal-finance education'],
+    prospectTypes: ['Stock-broking & investing apps', 'Mutual fund houses', 'Neo-banks & credit cards', 'Insurance aggregators', 'Cyber-safety & personal-finance apps'],
   },
   {
     key: 'edtech',
     label: 'EdTech, Upskilling & Careers',
     short: 'EdTech',
-    angle: 'Ambitious youth and early-career viewers — the audience behind the 1.4M+ viral career-advice Short.',
-    integration: 'A career-mindset episode with a host-read and a Shorts series pointing to a course or scholarship test.',
-    proofEpisodes: ['zM6gXN7Enls', '1wQVKUFgA2Y', 'cRLiP82qkYA'],
+    angle: 'Ambitious youth and early-career viewers: the audience behind the 1.4M+ career-advice Short and 20+ motivational Shorts past a million views.',
+    integration: 'A career-mindset episode with a host read and a Shorts series pointing to a course or scholarship test.',
+    proofEpisodes: ['zM6gXN7Enls', '1wQVKUFgA2Y', 'JdkKmkTa5IQ', '0c13JWZHzb0'],
     packageIndex: 1,
     prospectTypes: ['Test-prep platforms', 'Upskilling & certification', 'Online degrees', 'Job & career platforms', 'Language learning'],
+  },
+  {
+    key: 'consumer',
+    label: 'Consumer, D2C & Entertainment',
+    short: 'Consumer',
+    angle: 'Untold Bollywood stories and comeback journeys (Somy Ali 238K+, Maine Pyar Kiya’s ‘Babuji’, the Voice of Bigg Boss) that families watch together.',
+    integration: 'A natural product moment inside a culture or human-stories episode, cut into Reels for 2.6M+ followers on Instagram and Facebook.',
+    proofEpisodes: ['I08awmUnCYc', 'IVDtCAAQKwc', '6xFtLQJild0', '8EzlrHjDiw8'],
+    packageIndex: null,
+    prospectTypes: ['OTT & film launches', 'Consumer electronics', 'Home & kitchen D2C', 'Ethnic wear & lifestyle', 'Travel & hospitality'],
   },
   {
     key: 'defence',
     label: 'Defence, Aerospace & Nation-building',
     short: 'Defence',
     angle:
-      'India’s most engaged defence and geopolitics audience — veterans, aspirants and policy watchers — in a calm, credible setting.',
+      'Generals, ambassadors and Kargil veterans, plus geopolitics briefings like Seychelles and the China game (118K+), for veterans, aspirants and policy watchers.',
     integration: 'Title partnership on a defence special (Independence Day or Republic Day) with a branded panel conversation.',
-    proofEpisodes: ['fed547_nFss', 'v3MGb2niBXY', 'T0nQLFdFMkM'],
+    proofEpisodes: ['fed547_nFss', '_9O_DigmVwQ', 'v3MGb2niBXY', 'T0nQLFdFMkM'],
     packageIndex: 2,
     prospectTypes: ['Defence & aerospace manufacturers', 'Defence-exam coaching', 'Infrastructure & engineering', 'Rugged / outdoor gear', 'Heritage & patriotic brands'],
-  },
-  {
-    key: 'consumer',
-    label: 'Consumer, D2C & Entertainment',
-    short: 'Consumer',
-    angle: 'Warm, nostalgic and human stories — Bollywood legends, the Voice of Bigg Boss — that families watch together.',
-    integration: 'A natural product moment inside a culture or human-stories episode, cut into Reels for Instagram’s 1.2M+ followers.',
-    proofEpisodes: ['W2iKGLyzmtw', 'xI0ZqMnzsus', 'w7JXMU7q6TU'],
-    packageIndex: null,
-    prospectTypes: ['Consumer electronics', 'Home & kitchen D2C', 'OTT & entertainment launches', 'Ethnic wear & lifestyle', 'Travel & hospitality'],
   },
   {
     key: 'public',
     label: 'Government & Public Awareness',
     short: 'Public sector',
-    angle: 'Clear, non-sensational explainers on national affairs — trusted for awareness campaigns that need credibility.',
+    angle: 'Clear, non-sensational Hindi explainers on national issues. The El Niño food-security briefing alone reached 711K+ viewers.',
     integration: 'A Nidhi Explained awareness briefing in Hindi, plus a long-form expert conversation on the campaign theme.',
-    proofEpisodes: ['TLUvIZWpeS4', 'T0nQLFdFMkM', '1ipJLMDhNj8'],
+    proofEpisodes: ['MsNG_ekooMI', '71uuw8rTwLc', '0c13JWZHzb0'],
     packageIndex: 2,
-    prospectTypes: ['PSU banks & insurers', 'Public-health campaigns', 'Tourism boards', 'Skilling missions', 'Financial-literacy drives'],
+    prospectTypes: ['PSU banks & insurers', 'Public-health campaigns', 'Cyber-safety drives', 'Tourism boards', 'Financial-literacy drives'],
   },
 ]
 
@@ -114,7 +125,7 @@ export const audienceAsOf = 'December 2026'
 export const verifiableProof = [
   {
     value: platformStats.youtube ?? '',
-    label: 'YouTube subscribers',
+    label: 'YouTube subscribers · 137M+ lifetime views',
     href: getPlatform('youtube').url,
     cta: 'Verify on YouTube',
   },
@@ -125,16 +136,28 @@ export const verifiableProof = [
     cta: 'Verify on Instagram',
   },
   {
-    value: '1.4M+',
-    label: 'Views on a single career-advice Short',
-    href: 'https://www.youtube.com/watch?v=zM6gXN7Enls',
-    cta: 'Watch the Short',
+    value: platformStats.facebook ?? '',
+    label: 'Followers on the Facebook page',
+    href: getPlatform('facebook').url,
+    cta: 'Verify on Facebook',
   },
   {
-    value: '160K+',
-    label: 'Views on the most-watched long-form episode',
-    href: 'https://www.youtube.com/watch?v=1wQVKUFgA2Y',
+    value: platformStats['facebook-profile'] ?? '',
+    label: 'Followers on the Facebook profile',
+    href: getPlatform('facebook-profile').url,
+    cta: 'Verify on Facebook',
+  },
+  {
+    value: '549K+',
+    label: 'Views on the most-watched podcast',
+    href: 'https://www.youtube.com/watch?v=In8BIRxJEyQ',
     cta: 'Watch the episode',
+  },
+  {
+    value: viralShortsSummary.peak,
+    label: `Views on a single Short · ${viralShortsSummary.over1M} Shorts past 1M`,
+    href: 'https://www.youtube.com/shorts/GyQb825D34s',
+    cta: 'Watch the Short',
   },
 ]
 

@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { FileText, ListOrdered, Play, Search, Sparkles, X } from 'lucide-react'
+import { ArrowUpRight, FileText, ListOrdered, Play, Search, Sparkles, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import {
   bingeTracks,
   brand,
   categories,
   episodes,
+  podcastPlaylist,
   type Category,
   type ContentType,
   type Episode,
@@ -218,10 +219,20 @@ export function ContentHub({ tab, onTab, track, onClearTrack, onOpen }: Props) {
         </div>
       </div>
 
-      <p className="mt-6 text-xs text-muted" aria-live="polite">
-        Showing <span className="font-semibold text-ink">{list.length}</span>{' '}
-        {track ? 'episodes in this track' : tab === 'podcast' ? 'podcast episodes' : 'Nidhi Explained briefings'}
-      </p>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <p className="text-xs text-muted" aria-live="polite">
+          Showing <span className="font-semibold text-ink">{list.length}</span>{' '}
+          {track ? 'episodes in this track' : tab === 'podcast' ? 'podcast episodes' : 'Nidhi Explained briefings'}
+        </p>
+        <a
+          href={podcastPlaylist.url}
+          target="_blank"
+          rel="noreferrer"
+          className="-my-2 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-gold transition hover:text-ink"
+        >
+          All {podcastPlaylist.count} episodes on YouTube <ArrowUpRight className="size-3.5" />
+        </a>
+      </div>
 
       {/* Keyed crossfade instead of per-card `layout` animations: Framer's layout
           projection restores window scroll on commit, which would cancel the
@@ -311,9 +322,11 @@ function EpisodeCard({
           </h3>
           <p className="mt-1.5 text-sm text-muted">{e.guest ? `with ${e.guest}` : `${brand.explainerName} • with Nidhi Vasandani`}</p>
           <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-4 text-[11px] font-medium text-white/50">
-            <span className="inline-flex items-center gap-1.5">
-              <ListOrdered className="size-3.5 text-gold/80" /> {e.chapters.length} chapters
-            </span>
+            {e.chapters.length > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <ListOrdered className="size-3.5 text-gold/80" /> {e.chapters.length} chapters
+              </span>
+            )}
             <span className="inline-flex items-center gap-1.5">
               <FileText className="size-3.5 text-gold/80" /> Show Notes Included
             </span>

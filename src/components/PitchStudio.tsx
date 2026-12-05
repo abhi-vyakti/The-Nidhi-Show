@@ -1,7 +1,7 @@
 import { ArrowLeft, Check, Copy, Download, ExternalLink, Link2, Mail, Plus, Send, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { brandCategories, discoveryChannels, getBrandCategory, type BrandCategoryKey } from '../data/brandDeals'
-import { brand, findEpisode, platformStats } from '../data/showData'
+import { brand, findEpisode, platformStats, totalFollowers } from '../data/showData'
 import { mailtoLink } from '../lib/handoff'
 import { cleanBrand, proposalLink } from '../lib/proposal'
 import { copyText } from '../lib/scroll'
@@ -55,7 +55,7 @@ function buildPitch(brandName: string, contact: string, catKey: BrandCategoryKey
   const body = [
     hi,
     '',
-    `I’m ${brand.host} — 20+ years as a prime-time news anchor (TV9 Bharatvarsh, Republic Bharat, ABP News, Zee Business), now host of ${brand.showName}: long-form Hindi/Hinglish conversations with ${platformStats.youtube} YouTube subscribers and ${platformStats.instagram} Instagram followers.`,
+    `I’m ${brand.host} — 20+ years as a prime-time news anchor (TV9 Bharatvarsh, Republic Bharat, ABP News, Zee News), now host of ${brand.showName}: long-form Hindi/Hinglish conversations about real human stories, with ${totalFollowers} followers across YouTube (${platformStats.youtube}), Instagram (${platformStats.instagram}) and Facebook.`,
     '',
     `Why I thought of ${name}: ${cat.angle}`,
     '',

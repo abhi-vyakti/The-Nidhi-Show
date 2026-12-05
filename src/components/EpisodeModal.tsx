@@ -279,37 +279,41 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
               ))}
             </ul>
 
-            <h3 className="mt-8 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-gold">
-              <ListOrdered className="size-3.5" /> Chapters
-            </h3>
-            <p className="mt-1 text-xs text-muted">Tap a timestamp to jump the player straight there.</p>
-            <ol className="mt-4 space-y-1.5">
-              {e.chapters.map((c) => {
-                const active = activeChapter?.seconds === c.seconds
-                return (
-                  <li key={c.seconds}>
-                    <button
-                      type="button"
-                      onClick={() => seek(c.seconds)}
-                      aria-current={active ? 'true' : undefined}
-                      className={`group flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${
-                        active ? 'bg-crimson/15 ring-1 ring-crimson/40' : 'hover:bg-white/5'
-                      }`}
-                    >
-                      <span
-                        className={`shrink-0 rounded-md px-2 py-1 font-mono text-xs font-semibold ${
-                          active ? 'bg-crimson text-white' : 'bg-white/5 text-gold'
+            {e.chapters.length > 0 && (
+              <>
+              <h3 className="mt-8 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-gold">
+                <ListOrdered className="size-3.5" /> Chapters
+              </h3>
+              <p className="mt-1 text-xs text-muted">Tap a timestamp to jump the player straight there.</p>
+              <ol className="mt-4 space-y-1.5">
+                {e.chapters.map((c) => {
+                  const active = activeChapter?.seconds === c.seconds
+                  return (
+                    <li key={c.seconds}>
+                      <button
+                        type="button"
+                        onClick={() => seek(c.seconds)}
+                        aria-current={active ? 'true' : undefined}
+                        className={`group flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${
+                          active ? 'bg-crimson/15 ring-1 ring-crimson/40' : 'hover:bg-white/5'
                         }`}
                       >
-                        {c.time}
-                      </span>
-                      <span className="min-w-0 flex-1 text-sm text-ink/90">{c.label}</span>
-                      <Play className={`size-3.5 shrink-0 transition ${active ? 'fill-crimson text-crimson' : 'text-white/30 group-hover:text-ink'}`} />
-                    </button>
-                  </li>
-                )
-              })}
-            </ol>
+                        <span
+                          className={`shrink-0 rounded-md px-2 py-1 font-mono text-xs font-semibold ${
+                            active ? 'bg-crimson text-white' : 'bg-white/5 text-gold'
+                          }`}
+                        >
+                          {c.time}
+                        </span>
+                        <span className="min-w-0 flex-1 text-sm text-ink/90">{c.label}</span>
+                        <Play className={`size-3.5 shrink-0 transition ${active ? 'fill-crimson text-crimson' : 'text-white/30 group-hover:text-ink'}`} />
+                      </button>
+                    </li>
+                  )
+                })}
+              </ol>
+              </>
+            )}
           </aside>
         </div>
       </motion.div>

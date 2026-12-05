@@ -1,13 +1,13 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, Brain, HeartPulse, Landmark, Shield } from 'lucide-react'
+import { ArrowRight, Clapperboard, HeartPulse, Scale, Sparkles } from 'lucide-react'
 import { bingeTracks, episodes, type TrackId } from '../data/showData'
 import { Reveal, SectionEyebrow } from './Reveal'
 
-const icons: Record<TrackId, typeof Shield> = {
-  'defense-nation': Shield,
-  'mindset-growth': Brain,
-  'health-science': HeartPulse,
-  'politics-culture': Landmark,
+const icons: Record<TrackId, typeof Sparkles> = {
+  'faith-spirit': Sparkles,
+  'untold-stories': Clapperboard,
+  'truth-power': Scale,
+  'mind-money': HeartPulse,
 }
 
 export function BingeTracks({ activeTrack, onSelect }: { activeTrack: TrackId | null; onSelect: (t: TrackId) => void }) {
