@@ -309,7 +309,7 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
                   <div className="mt-6 grid gap-3 sm:grid-cols-2">
                     <a
                       href={mailHref}
-                      className="inline-flex min-h-12 items-center justify-center gap-2 liquid-gloss liquid-press rounded-full bg-crimson px-5 text-sm font-semibold text-white transition hover:bg-crimson-hover"
+                      className="inline-flex min-h-12 items-center justify-center gap-2 liquid-press rounded-full bg-crimson px-5 text-sm font-semibold text-white transition hover:bg-crimson-hover"
                     >
                       <Mail className="size-4" /> Send Brief via Email App
                     </a>
@@ -511,7 +511,7 @@ export function Inquiry({ tab, onTab, prefill }: { tab: InquiryTab; onTab: (t: I
                   <button
                     type="submit"
                     disabled={current === 'sending' || current === 'verifying'}
-                    className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 liquid-gloss liquid-press rounded-full bg-crimson px-7 text-base font-semibold text-white shadow-lg shadow-crimson/20 transition hover:bg-crimson-hover disabled:opacity-70 sm:w-auto sm:text-sm"
+                    className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 liquid-press rounded-full bg-crimson px-7 text-base font-semibold text-white shadow-lg shadow-crimson/20 transition hover:bg-crimson-hover disabled:opacity-70 sm:w-auto sm:text-sm"
                   >
                     {current === 'verifying' ? (shield.state === 'challenge' ? 'Tick “Verify you are human” above' : 'Verifying…') : current === 'sending' ? 'Sending…' : hasBackend ? form.send : form.prepare} <Send className="size-4" />
                   </button>
@@ -588,7 +588,7 @@ function LiquidTabs({ active, onSelect }: { active: InquiryTab; onSelect: (t: In
       <motion.span
         aria-hidden
         style={{ left, width }}
-        className="liquid-gloss absolute inset-y-1 rounded-[18px] bg-crimson"
+        className="absolute inset-y-1 rounded-[18px] bg-crimson shadow-[0_8px_20px_-10px_rgb(200_16_46_/_0.6)]"
       />
       {tabs.map((id, i) => {
         const on = id === active

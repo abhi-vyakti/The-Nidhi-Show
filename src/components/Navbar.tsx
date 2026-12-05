@@ -138,7 +138,7 @@ export function Navbar({ onNav, onPartner, hubTab, trackActive }: Props) {
             type="button"
             onClick={onPartner}
             aria-current={section === 'inquiry' ? 'location' : undefined}
-            className={`liquid-gloss liquid-press hidden items-center gap-2 rounded-full bg-crimson px-5 text-sm font-semibold text-white hover:bg-crimson-hover sm:inline-flex ${scrolled || open ? 'min-h-10' : 'min-h-11'}`}
+            className={`liquid-press hidden items-center gap-2 rounded-full bg-crimson px-5 text-sm font-semibold text-white hover:bg-crimson-hover sm:inline-flex ${scrolled || open ? 'min-h-10' : 'min-h-11'}`}
           >
             Partner With Us
             <ArrowRight className="size-4" />
@@ -200,7 +200,7 @@ export function Navbar({ onNav, onPartner, hubTab, trackActive }: Props) {
                     setOpen(false)
                     onPartner()
                   }}
-                  className="liquid-gloss liquid-press mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-crimson text-base font-semibold text-white"
+                  className="liquid-press mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-crimson text-base font-semibold text-white"
                 >
                   Partner With Us <ArrowRight className="size-4" />
                 </button>

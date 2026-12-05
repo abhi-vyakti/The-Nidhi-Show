@@ -64,7 +64,7 @@ export function Hero({ onWatchFeatured, onWorkWith }: Props) {
             <button
               type="button"
               onClick={onWatchFeatured}
-              className="group inline-flex min-h-12 items-center justify-center gap-3 liquid-gloss liquid-press rounded-full bg-crimson px-7 py-3.5 text-base font-semibold text-white transition hover:bg-crimson-hover"
+              className="group inline-flex min-h-12 items-center justify-center gap-3 liquid-press rounded-full bg-crimson px-7 py-3.5 text-base font-semibold text-white transition hover:bg-crimson-hover"
             >
               <span className="grid size-7 place-items-center rounded-full bg-white/15">
                 <Play className="size-3.5 fill-white" />
@@ -140,7 +140,7 @@ export function Hero({ onWatchFeatured, onWorkWith }: Props) {
                 className="liquid-glass liquid-refract group absolute inset-x-3 bottom-3 flex items-center gap-3.5 rounded-[26px] p-3 text-left [--lg-dim:42%] sm:inset-x-4 sm:bottom-4"
                 aria-label={`Play featured episode: ${featured.title}`}
               >
-                <span className="liquid-gloss grid size-11 shrink-0 place-items-center rounded-full bg-crimson transition group-hover:bg-crimson-hover sm:size-12">
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-crimson transition group-hover:bg-crimson-hover sm:size-12">
                   <Play className="ml-0.5 size-4 fill-white text-white" />
                 </span>
                 <span className="min-w-0">

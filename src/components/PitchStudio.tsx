@@ -251,7 +251,7 @@ export function PitchStudio({ onExit }: { onExit: () => void }) {
                   <CopyButton text={`Subject: ${m.subject}\n\n${m.body}`} label="Copy email" />
                   <a
                     href={mailtoLink(m.subject, m.body, '')}
-                    className="inline-flex min-h-11 items-center gap-1.5 liquid-gloss liquid-press rounded-full bg-crimson px-4 text-sm font-semibold text-white hover:bg-crimson-hover"
+                    className="inline-flex min-h-11 items-center gap-1.5 liquid-press rounded-full bg-crimson px-4 text-sm font-semibold text-white hover:bg-crimson-hover"
                   >
                     <Mail className="size-4" /> Open in email app
                   </a>

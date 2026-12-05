@@ -172,7 +172,7 @@ function ModalBody({ episode: e, initialSeconds, onClose }: { episode: Episode; 
             href={youtubeSubscribeUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 liquid-gloss liquid-press rounded-full bg-crimson px-3.5 text-xs font-semibold text-white transition hover:bg-crimson-hover sm:min-h-10 sm:px-4"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 liquid-press rounded-full bg-crimson px-3.5 text-xs font-semibold text-white transition hover:bg-crimson-hover sm:min-h-10 sm:px-4"
           >
             <YouTubeIcon className="size-4" /> Subscribe
           </a>

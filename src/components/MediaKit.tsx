@@ -302,7 +302,7 @@ function KitBody({ onClose, onRequestDeck }: { onClose: () => void; onRequestDec
             <button
               type="button"
               onClick={onRequestDeck}
-              className="inline-flex min-h-12 items-center justify-center gap-2 liquid-gloss liquid-press rounded-full bg-crimson px-6 text-sm font-semibold text-white transition hover:bg-crimson-hover"
+              className="inline-flex min-h-12 items-center justify-center gap-2 liquid-press rounded-full bg-crimson px-6 text-sm font-semibold text-white transition hover:bg-crimson-hover"
             >
               Request Sponsorship Deck <ArrowRight className="size-4" />
             </button>

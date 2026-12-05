@@ -334,7 +334,7 @@ export function BrandFit({ brandName, initialCategory, onOpenEpisode, onSendPlan
                     message: planText,
                   })
                 }
-                className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 liquid-gloss liquid-press rounded-full bg-crimson px-5 text-sm font-semibold text-white transition hover:bg-crimson-hover"
+                className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 liquid-press rounded-full bg-crimson px-5 text-sm font-semibold text-white transition hover:bg-crimson-hover"
               >
                 Send This Plan to Nidhi’s Team <ArrowRight className="size-4" />
               </button>
