@@ -13,6 +13,7 @@ import { MediaKit, MediaKitModal, PrintableMediaKit } from './components/MediaKi
 import { BackToTop } from './components/BackToTop'
 import { LiquidGlass } from './components/LiquidGlass'
 import { Navbar } from './components/Navbar'
+import { PartnerDock } from './components/PartnerDock'
 import { PartnerProcess } from './components/PartnerProcess'
 import { PreviewBar } from './components/PreviewBar'
 import { ProposalBanner } from './components/ProposalBanner'
@@ -59,6 +60,8 @@ function Site() {
   const [inquiryTab, setInquiryTab] = useState<InquiryTab>('sponsor')
   const [kitOpen, setKitOpen] = useState(false)
   const [prefill, setPrefill] = useState<InquiryPrefill | null>(null)
+  const [briefOpen, setBriefOpen] = useState(false)
+  const closeBrief = useCallback(() => setBriefOpen(false), [])
 
   // Personalised proposal link (?for=Brand&cat=health): name the brand, pre-fill the brief.
   const proposal = useMemo(() => readProposal(), [])
@@ -78,9 +81,10 @@ function Site() {
   const closeEpisode = useCallback(() => setActive(null), [])
   const closeKit = useCallback(() => setKitOpen(false), [])
 
+  /** Opens the brief in a panel right where the visitor is, instead of scrolling to the end. */
   const goToInquiry = (tab: InquiryTab) => {
     setInquiryTab(tab)
-    scrollToId('inquiry')
+    setBriefOpen(true)
   }
 
   const handleNav = (href: string, tab?: ContentType) => {
@@ -134,10 +138,11 @@ function Site() {
         />
         <PartnerProcess onStart={() => goToInquiry('sponsor')} />
         <Guests onPitch={() => goToInquiry('guest')} onWatch={() => openEpisode(findEpisode(hero.featuredEpisodeId)!)} />
-        <Inquiry tab={inquiryTab} onTab={setInquiryTab} prefill={prefill} />
+        <Inquiry tab={inquiryTab} onTab={setInquiryTab} prefill={prefill} drawer={briefOpen} onCloseDrawer={closeBrief} />
       </main>
       <Footer onNav={handleNav} />
       <BackToTop />
+      <PartnerDock onOpen={() => goToInquiry('sponsor')} hidden={briefOpen || kitOpen || active !== null} />
       <LiquidGlass />
       </div>
       <PrintableMediaKit preparedFor={proposal?.brand} />
@@ -148,9 +153,7 @@ function Site() {
         onClose={closeKit}
         onRequestDeck={() => {
           setKitOpen(false)
-          setInquiryTab('sponsor')
-          // let the modal unlock body scroll before scrolling
-          setTimeout(() => scrollToId('inquiry'), 80)
+          goToInquiry('sponsor')
         }}
       />
     </MotionConfig>
